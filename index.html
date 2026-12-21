@@ -477,39 +477,51 @@
   .qr-full .btn:hover{ background:#e8e8ed; }
 
   @media (max-width:860px){
+    /* keep focused / anchored controls clear of the sticky preview */
+    html{ scroll-padding-top:calc(56dvh + 156px); }
     .layout{
       grid-template-columns:1fr; min-height:0;
       padding:0 16px calc(48px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-      gap:18px;
+      gap:20px;
     }
+    /* Full-card preview: centred, as wide as the phone allows, and
+       sticky at the top so the whole card stays visible while the
+       controls below scroll. Width is capped by viewport height
+       (56dvh of card) so the sticky block leaves room to work. */
     .stage-col{
       position:sticky; top:0; z-index:40;
-      display:grid; grid-template-columns:auto 1fr;
-      grid-template-areas:"stage play" "status status";
-      column-gap:12px; row-gap:4px; align-items:center;
-      margin:0 -16px; padding:10px 16px 8px;
+      display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+      gap:8px;
+      margin:0 -16px; padding:10px 16px 10px;
       background:rgba(0,0,0,.82);
       backdrop-filter:blur(20px) saturate(1.6); -webkit-backdrop-filter:blur(20px) saturate(1.6);
       border-bottom:1px solid var(--line);
     }
-    .stage{ grid-area:stage; padding:4px 6px 18px; }
-    .card{ width:min(148px,38vw); }
+    /* pan-y: a vertical swipe on the card scrolls the page to the
+       controls; a horizontal drag still rotates / shifts the card */
+    .stage{ padding:2px 0 14px; touch-action:pan-y; }
+    .card{
+      width:min(92vw,400px,calc(56dvh * 63 / 88));
+      border-radius:22px;
+    }
+    .face{ border-radius:22px; clip-path:inset(0 round 22px); }
     .hint,.viewer-brand{ display:none; }
     body.viewer .stage-col{
       position:static; display:flex; margin:0; padding:24px 0 8px;
       background:none; backdrop-filter:none; -webkit-backdrop-filter:none;
-      border-bottom:none; min-height:calc(100dvh - 140px);
+      border-bottom:none; min-height:calc(100dvh - 140px); justify-content:center;
     }
-    body.viewer .card{ width:min(400px,84vw); }
+    body.viewer .card{ width:min(400px,92vw); }
     body.viewer .hint{ display:block; }
     body.viewer .viewer-brand{ display:block; }
-    .play-bar{ grid-area:play; width:auto; gap:7px; }
-    .play-bar .btn{ font-size:13px; padding:9px 12px; min-height:42px; }
-    .play-bar .btn.primary{ font-size:14px; padding:11px 12px; }
+    .play-bar{ width:min(92vw,400px); gap:7px; }
+    .play-bar .btn{ flex:1 1 auto; font-size:13px; padding:9px 12px; min-height:42px; }
+    .play-bar .btn.primary{ width:auto; flex:1 1 42%; font-size:14px; padding:11px 12px; }
     .motion-status{
-      grid-area:status; max-width:none; text-align:left;
-      font-size:11.5px; max-height:2.9em; overflow-y:auto;
+      width:min(92vw,400px); max-width:none; text-align:center;
+      font-size:11.5px; min-height:0; max-height:2.9em; overflow-y:auto;
     }
+    .motion-status:empty{ display:none; }
     .panel-head{ margin-top:6px; }
   }
 
@@ -544,9 +556,15 @@
     outline:2px dashed rgba(0,0,0,.35); outline-offset:-8px;
   }
   @media (max-width:860px){
-    body.mode-lenti .card[data-cardtype="polaroid"] .cardtype-frame{ border-width:7px; border-bottom-width:30px; }
-    body.mode-lenti .card[data-cardtype="postcard"] .cardtype-frame{ border-width:5px; }
-    body.mode-lenti .card[data-cardtype="stamp"] .cardtype-frame{ border-width:6px; outline-offset:-5px; }
+    /* every lenticular card type gets the same full-width, centred,
+       height-capped preview as the Holo card */
+    body.mode-lenti .card[data-cardtype="flash"]{ width:min(92vw,400px,calc(56dvh * 63 / 88)); }
+    body.mode-lenti .card[data-cardtype="polaroid"]{ width:min(92vw,400px,calc(56dvh * 63 / 77)); }
+    body.mode-lenti .card[data-cardtype="postcard"]{ width:min(92vw,400px,calc(56dvh * 88 / 63)); }
+    body.mode-lenti .card[data-cardtype="stamp"]{ width:min(92vw,400px,calc(56dvh * 63 / 74)); }
+    body.mode-lenti .card[data-cardtype="polaroid"] .cardtype-frame{ border-width:12px; border-bottom-width:54px; }
+    body.mode-lenti .card[data-cardtype="postcard"] .cardtype-frame{ border-width:9px; }
+    body.mode-lenti .card[data-cardtype="stamp"] .cardtype-frame{ border-width:10px; outline-offset:-7px; }
   }
   /* glass shard laser texture (generated) */
   .card[data-laser="glass"] .laser{
@@ -615,12 +633,14 @@
   .ct-intro{ font-size:13px; line-height:1.55; margin-top:6px; }
   .ct-foot{ display:flex; justify-content:space-between; gap:12px; font-size:10.5px; letter-spacing:.08em; opacity:.78; margin-top:8px; }
   @media (max-width:860px){
-    .ct-name{ font-size:15px; } .ct-kicker{ font-size:7px; }
-    .ct-energy{ min-width:30px; border-radius:8px; padding:3px 6px; }
-    .ct-energy .ct-energy-num{ font-size:12px; } .ct-energy .ct-energy-lab{ font-size:6px; }
-    .ct-bottom{ border-radius:10px; padding:7px 9px 6px; }
-    .ct-skill-name{ font-size:10px; } .ct-skill-desc{ font-size:8px; } .ct-skill-score{ font-size:11px; }
-    .ct-meta{ font-size:8px; margin-top:4px; } .ct-intro{ font-size:8.5px; } .ct-foot{ font-size:7px; margin-top:4px; }
+    /* card text scales with the now full-width card */
+    .ct-name{ font-size:clamp(19px,6.4vw,27px); } .ct-kicker{ font-size:clamp(8px,2.4vw,10px); }
+    .ct-energy{ min-width:44px; border-radius:12px; padding:4px 8px 5px; }
+    .ct-energy .ct-energy-num{ font-size:18px; } .ct-energy .ct-energy-lab{ font-size:8px; }
+    .ct-bottom{ border-radius:16px; padding:10px 13px 9px; }
+    .ct-skill{ padding:4px 0; }
+    .ct-skill-name{ font-size:14px; } .ct-skill-desc{ font-size:11px; } .ct-skill-score{ font-size:16px; }
+    .ct-meta{ font-size:11px; margin-top:6px; } .ct-intro{ font-size:12px; } .ct-foot{ font-size:9.5px; margin-top:7px; }
   }
   body.viewer .ct-name{ font-size:30px; }
   /* ---------- editor fields ---------- */
