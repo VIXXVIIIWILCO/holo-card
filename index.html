@@ -68,11 +68,6 @@
     background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.65), transparent 70%);
     filter:blur(6px); pointer-events:none;
   }
-  .card-glow{
-    position:absolute; inset:6% 2%; border-radius:32px; pointer-events:none;
-    background:conic-gradient(from var(--glow-angle,210deg), rgba(94,231,255,.30), rgba(167,139,250,.30), rgba(244,114,182,.26), rgba(252,211,77,.22), rgba(94,231,255,.30));
-    filter:blur(38px); opacity:.75;
-  }
   .card{
     position:relative; width:min(400px,80vw); aspect-ratio:63/88;
     transform-style:preserve-3d; will-change:transform;
@@ -82,7 +77,7 @@
   .face{
     position:absolute; inset:0; border-radius:22px; overflow:hidden;
     backface-visibility:hidden; -webkit-backface-visibility:hidden;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), inset 0 0 42px rgba(0,0,0,.35);
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
     background:#0b1026;
   }
   .face.back{ transform:rotateY(180deg); }
@@ -128,29 +123,17 @@
   }
   .glare{
     position:absolute; inset:0; pointer-events:none; mix-blend-mode:overlay;
-    background:radial-gradient(420px 420px at var(--glare-x,50%) var(--glare-y,50%),
-      rgba(255,255,255,.75), rgba(255,255,255,.12) 42%, transparent 68%);
+    background:linear-gradient(115deg, transparent 28%, rgba(255,255,255,.55) 50%, transparent 72%);
+    background-size:240% 240%;
+    background-position:var(--glare-x,50%) var(--glare-y,50%);
     opacity:var(--glare-o,.5);
   }
-  .frame{
-    position:absolute; inset:11px; border-radius:15px; pointer-events:none;
-    border:1px solid rgba(255,255,255,.38);
-    box-shadow:inset 0 0 0 1px rgba(10,14,40,.35), 0 0 18px rgba(140,180,255,.18);
-  }
-  .frame::before,.frame::after{
-    content:""; position:absolute; width:18px; height:18px; border-color:rgba(255,255,255,.85); border-style:solid;
-  }
-  .frame::before{ top:-1px; left:-1px; border-width:2px 0 0 2px; border-top-left-radius:15px; }
-  .frame::after{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; border-bottom-right-radius:15px; }
 
   /* card back */
   .back-art{
     position:absolute; inset:0; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:14px; text-align:center;
-    background:
-      radial-gradient(340px 340px at 50% 42%, rgba(94,231,255,.20), transparent 65%),
-      repeating-radial-gradient(circle at 50% 42%, transparent 0 34px, rgba(150,170,255,.10) 34px 35px),
-      linear-gradient(160deg,#141b3d,#0a0f28 55%,#1a1140);
+    background:linear-gradient(160deg,#141b3d,#0a0f28 55%,#1a1140);
   }
   .back-art svg{ width:118px; height:118px; filter:drop-shadow(0 0 14px rgba(94,231,255,.55)); }
   .back-title{ font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:.42em; text-indent:.42em; font-size:19px; }
@@ -387,7 +370,6 @@
 
   <section class="stage-col" aria-label="全息卡預覽">
     <div class="stage" id="stage">
-      <div class="card-glow" id="cardGlow" aria-hidden="true"></div>
       <div class="card-shadow" id="cardShadow" aria-hidden="true"></div>
       <div class="card" id="card" data-fit="cover" tabindex="0" role="button"
            aria-label="互動全息卡。拖動旋轉，點擊翻面，方向鍵調校角度，Enter 翻面。">
@@ -399,7 +381,6 @@
           <div class="foil" aria-hidden="true"></div>
           <div class="sparkle" aria-hidden="true"></div>
           <div class="glare" aria-hidden="true"></div>
-          <div class="frame" aria-hidden="true"></div>
         </div>
         <div class="face back" id="faceBack" aria-hidden="true">
           <div class="layer layer-bg" id="layerBgBack"><img id="imgBgBack" alt="" draggable="false" /></div>
@@ -413,8 +394,6 @@
                   <stop offset="1" stop-color="#f472b6"/>
                 </linearGradient>
               </defs>
-              <circle cx="60" cy="60" r="54" stroke="url(#prism)" stroke-width="1.4" opacity=".65"/>
-              <circle cx="60" cy="60" r="44" stroke="url(#prism)" stroke-width="1" opacity=".4"/>
               <path d="M60 18 L92 52 L60 102 L28 52 Z" stroke="url(#prism)" stroke-width="2.2" stroke-linejoin="round"/>
               <path d="M28 52 H92 M60 18 L46 52 L60 102 M60 18 L74 52 L60 102" stroke="url(#prism)" stroke-width="1.3" opacity=".8"/>
             </svg>
@@ -425,14 +404,13 @@
           <div class="foil" aria-hidden="true"></div>
           <div class="sparkle" aria-hidden="true"></div>
           <div class="glare" aria-hidden="true"></div>
-          <div class="frame" aria-hidden="true"></div>
         </div>
       </div>
     </div>
     <p class="hint"><b>拖動</b>旋轉卡片 · <b>點擊</b>翻去背面 · 電腦可用<b>方向鍵</b>調校角度</p>
     <button class="btn wa-quick wa-btn" id="waQuickBtn" type="button">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
-      傳送到 WhatsApp
+      傳送到 WhatsApp（高清，推薦）
     </button>
   </section>
 
@@ -587,13 +565,17 @@
         <li><b>2</b>喺分享選單揀 WhatsApp</li>
         <li><b>3</b>揀朋友或者群組傳送</li>
       </ol>
+      <div class="segmented" role="group" aria-label="GIF 畫質" style="margin-bottom:12px">
+        <button type="button" id="waQualityHd" aria-pressed="true">GIF 高清 1024×1024</button>
+        <button type="button" id="waQualityStd" aria-pressed="false">GIF 標準 512×512</button>
+      </div>
       <div class="export-stack">
-        <button class="btn whatsapp wa-btn" id="waStickerBtn" type="button">
+        <button class="btn whatsapp wa-btn" id="waVideoBtn" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
-          傳送到 WhatsApp（貼圖動畫）
+          傳送到 WhatsApp（高清影片，推薦）
         </button>
-        <button class="btn wa-video wa-btn" id="waVideoBtn" type="button">
-          傳送到 WhatsApp（影片版，閃光最順）
+        <button class="btn wa-video wa-btn" id="waStickerBtn" type="button">
+          傳送到 WhatsApp（貼圖 GIF 版）
         </button>
       </div>
       <div class="wa-progress" id="waProgress" aria-hidden="true">
@@ -608,7 +590,7 @@
           <button class="btn wa-btn" id="waDownloadBtn" type="button" style="flex:1 1 110px">下載檔案</button>
         </div>
       </div>
-      <p class="export-note">WhatsApp 唔可以直接收互動 HTML 做貼圖，所以呢度會自動將張卡轉成 <b>512×512 循環動畫</b>：正面搖擺閃光（啟用咗 3D 分層嘅話，人物同背景會分開郁，有視差效果），有背面相就會自動翻去背面再翻返嚟，透明背景，當貼圖咁 send 就得，唔使公開任何網址。影片版會用 MP4（裝置支援嘅話），喺 WhatsApp 入面可以當 GIF 咁播放。如果部裝置唔支援直接分享，就會自動下載，你去 WhatsApp 對話撳「+」揀相片／檔案傳送都得。</p>
+      <p class="export-note"><b>想畫質最清，請用「高清影片」版</b>：1080×1080、高碼率 MP4（裝置支援嘅話），喺 WhatsApp 入面會當 GIF 咁自動播放。WhatsApp 對 GIF 壓縮得好勁，像素會跌得好犀利，所以 GIF 版就算升到 <b>1024×1024</b>（上面可以揀高清／標準，預設高清）都未必及影片清；GIF 嘅好處係透明背景、似貼圖。兩個版本都係正面搖擺閃光（啟用咗 3D 分層嘅話，人物同背景會分開郁），有背面相就會自動翻去背面再翻返嚟，唔使公開任何網址。高清 GIF 生成需時會耐啲，整好會顯示檔案大小。如果部裝置唔支援直接分享，就會自動下載，你去 WhatsApp 對話撳「+」揀相片／檔案傳送都得。</p>
     </div>
 
     <div class="group" style="margin-bottom:0">
@@ -1524,7 +1506,6 @@
 
     stage.style.setProperty("--shadow-x", (px*-26) + "px");
     stage.style.setProperty("--shadow-s", (1 - Math.abs(px)*0.22).toFixed(3));
-    document.getElementById("cardGlow").style.setProperty("--glow-angle", (210 + px*70) + "deg");
     void root;
     requestAnimationFrame(render);
   }
@@ -1570,25 +1551,23 @@
         '<div class="layer" id="mainBack"><img alt="全息卡背面圖片" src="' + backData + '"></div>' +
         backContourImg +
         '<div class="foil" id="foilB"></div><div class="sparkle" id="sparkB"></div>' +
-        '<div class="glare" id="glareB"></div><div class="frame"></div></div>';
+        '<div class="glare" id="glareB"></div></div>';
     } else {
       backFaceHtml = '<div class="face back" id="backFace"><div class="backart">' +
         '<svg width="118" height="118" viewBox="0 0 120 120" fill="none"><defs><linearGradient id="p" x1="0" y1="0" x2="120" y2="120"><stop offset="0" stop-color="#5ee7ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>' +
-        '<circle cx="60" cy="60" r="54" stroke="url(#p)" stroke-width="1.4" opacity=".65"/><circle cx="60" cy="60" r="44" stroke="url(#p)" opacity=".4"/>' +
         '<path d="M60 18 L92 52 L60 102 L28 52 Z" stroke="url(#p)" stroke-width="2.2" stroke-linejoin="round"/>' +
         '<path d="M28 52 H92 M60 18 L46 52 L60 102 M60 18 L74 52 L60 102" stroke="url(#p)" stroke-width="1.3" opacity=".8"/></svg>' +
         '<div class="backtitle">HOLO CARD</div><div class="backsub">互動全息卡</div></div>' +
         '<div class="foil" id="foilB"></div><div class="sparkle" id="sparkB"></div>' +
-        '<div class="glare" id="glareB"></div><div class="frame"></div></div>';
+        '<div class="glare" id="glareB"></div></div>';
     }
     return '<!doctype html>\n<html lang="zh-Hant-HK"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<meta name="color-scheme" content="dark"><title>Holo Card 全息卡</title><style>' +
     '*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 40px;background:radial-gradient(900px 620px at 20% -10%,rgba(56,80,180,.4),transparent 60%),radial-gradient(800px 600px at 105% 110%,rgba(124,58,180,.3),transparent 60%),#070a18;color:#eef1ff;font-family:-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:hidden}' +
     '.stage{perspective:1300px;padding:22px 26px 36px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
-    '.glowbg{position:absolute;inset:6% 2%;border-radius:32px;background:conic-gradient(from 210deg,rgba(94,231,255,.3),rgba(167,139,250,.3),rgba(244,114,182,.26),rgba(252,211,77,.22),rgba(94,231,255,.3));filter:blur(38px)}' +
     '.card{position:relative;width:min(400px,82vw);aspect-ratio:63/88;transform-style:preserve-3d;cursor:grab}' +
-    '.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0b1026;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 42px rgba(0,0,0,.35)}' +
+    '.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0b1026;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
     '.back{transform:rotateY(180deg)}' +
     '.layer{position:absolute;inset:0;pointer-events:none}.layer img{width:100%;height:100%;display:block}' +
     '#bg img,#bgBack img{object-fit:cover;filter:blur(7px) brightness(.72) saturate(1.25);transform:scale(1.22)}' +
@@ -1598,17 +1577,16 @@
     '#contour,#contourBack{mix-blend-mode:screen}#contour img,#contourBack img{filter:blur(1.1px)}' +
     '.sparkle{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;background-image:radial-gradient(2px 2px at 18% 24%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 16%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 84% 58%,#ffe9f6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 78%,#cfe6ff 50%,transparent 51%),radial-gradient(2px 2px at 56% 40%,#fff 50%,transparent 51%)}' +
     '.foil{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:color-dodge;background:linear-gradient(115deg,transparent,rgba(94,231,255,.55) 18%,rgba(167,139,250,.55) 34%,rgba(244,114,182,.5) 50%,rgba(252,211,77,.5) 64%,rgba(94,255,196,.45) 80%,transparent);background-size:220% 220%}' +
-    '.glare{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:radial-gradient(420px 420px at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.75),rgba(255,255,255,.12) 42%,transparent 68%)}' +
-    '.frame{position:absolute;inset:11px;border-radius:15px;border:1px solid rgba(255,255,255,.38);pointer-events:none}' +
-    '.backart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(340px 340px at 50% 42%,rgba(94,231,255,.2),transparent 65%),repeating-radial-gradient(circle at 50% 42%,transparent 0 34px,rgba(150,170,255,.1) 34px 35px),linear-gradient(160deg,#141b3d,#0a0f28 55%,#1a1140)}' +
+    '.glare{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.55) 50%,transparent 72%);background-size:240% 240%;background-position:var(--gx,50%) var(--gy,50%)}' +
+    '.backart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#141b3d,#0a0f28 55%,#1a1140)}' +
     '.backtitle{letter-spacing:.42em;text-indent:.42em;font-weight:700;font-size:19px}.backsub{color:#a7b0d4;letter-spacing:.3em;text-indent:.3em;font-size:13px}' +
     '.controls{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}.ctl{display:flex;flex-direction:column;gap:4px;font-size:14px}.ctl b{font-weight:500}.ctl .en{color:#6f7aa3;font-size:12px;letter-spacing:.06em;margin-left:6px}' +
     'input[type=range]{width:210px;height:36px;accent-color:#8b7cf6;cursor:pointer}' +
     '.hint{color:#a7b0d4;font-size:13.5px;margin:0;text-align:center}' +
     '<\/style></head><body>' +
-    '<div class="stage" id="stage"><div class="glowbg"></div><div class="card" id="card">' +
+    '<div class="stage" id="stage"><div class="card" id="card">' +
     '<div class="face" id="front">' + frontLayersHtml + contourImg +
-    '<div class="foil" id="foilF"></div><div class="sparkle" id="sparkF"></div><div class="glare" id="glareF"></div><div class="frame"></div></div>' +
+    '<div class="foil" id="foilF"></div><div class="sparkle" id="sparkF"></div><div class="glare" id="glareF"></div></div>' +
     backFaceHtml +
     '</div></div>' +
     '<div class="controls">' +
@@ -1726,11 +1704,12 @@
   /* ================================================================
      WhatsApp sticker / video export
      WhatsApp cannot take interactive HTML as a sticker, so the card
-     is rendered frame-by-frame on a 512x512 canvas (front sheen
+     is rendered frame-by-frame at high resolution (front sheen
      sway, flip to the back photo when there is one, flip back) and
-     encoded as a looping animated GIF (transparent, sticker spec)
-     or as an MP4/WebM video. Sharing goes through the Web Share
-     API so the user just picks WhatsApp; download is the fallback.
+     encoded as a looping animated GIF (1024 or 512, transparent)
+     or as a 1080 MP4/WebM video (recommended: WhatsApp crushes
+     GIFs). Sharing goes through the Web Share API so the user just
+     picks WhatsApp; download is the fallback.
      ================================================================ */
   var waStickerBtn = document.getElementById("waStickerBtn");
   var waVideoBtn = document.getElementById("waVideoBtn");
@@ -1746,6 +1725,20 @@
   var waButtons = [waStickerBtn, waVideoBtn, waQuickBtn, waShareReadyBtn, waDownloadBtn];
   var waGenerating = false;
   var waReadyFile = null, waReadyUrl = null, waReadyKind = "";
+  var waGifSize = 1024; /* GIF 畫質預設高清 */
+  var waQualityHd = document.getElementById("waQualityHd");
+  var waQualityStd = document.getElementById("waQualityStd");
+  function setWaQuality(size){
+    waGifSize = size;
+    waQualityHd.setAttribute("aria-pressed", size === 1024 ? "true" : "false");
+    waQualityStd.setAttribute("aria-pressed", size === 512 ? "true" : "false");
+  }
+  waQualityHd.addEventListener("click", function(){ setWaQuality(1024); });
+  waQualityStd.addEventListener("click", function(){ setWaQuality(512); });
+  function fmtSize(bytes){
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
 
   function waSetBusy(busy){
     waGenerating = busy;
@@ -1816,9 +1809,15 @@
   }
 
   var SPARKS = [[.18,.24],[.72,.16],[.84,.58],[.30,.78],[.56,.40],[.10,.62],[.66,.86],[.42,.12]];
-  function drawWaFrame(ctx, assets, t, transparent){
+  /* Drawn in a 512-unit design space, scaled to the real output size
+     (1024 GIF / 1080 video) so every edge and photo pixel is rendered
+     at full resolution instead of being upscaled afterwards. */
+  function drawWaFrame(ctx, assets, t, transparent, outSize){
     var S = 512, cx = S / 2, cy = S / 2;
-    ctx.clearRect(0, 0, S, S);
+    var u = (outSize || 512) / 512;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, outSize || 512, outSize || 512);
+    if (u !== 1) ctx.scale(u, u);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     if (!transparent){
@@ -1843,34 +1842,12 @@
     var scaleX = Math.max(Math.abs(cos), 0.025);
     var tilt = clamp(Math.abs(px) + Math.abs(py) * .5, 0, 1.2);
 
-    if (!transparent){
-      var glow = ctx.createRadialGradient(cx, cy, 60, cx, cy, 300);
-      glow.addColorStop(0, "rgba(94,231,255,.30)");
-      glow.addColorStop(.6, "rgba(167,139,250,.16)");
-      glow.addColorStop(1, "rgba(244,114,182,0)");
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, S, S);
-      ctx.save();
-      ctx.translate(cx - px * 22, cy + cardH / 2 + 14);
-      ctx.scale(1 - Math.abs(px) * .25, .09);
-      var sh = ctx.createRadialGradient(0, 0, 10, 0, 0, cardW / 2);
-      sh.addColorStop(0, "rgba(0,0,0,.65)"); sh.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = sh;
-      ctx.beginPath(); ctx.arc(0, 0, cardW / 2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
     ctx.save();
     ctx.translate(cx, cy + Math.sin(t * Math.PI * 2) * 4);
     /* fake perspective: squash horizontally + slight vertical shear */
     ctx.transform(scaleX, sin * (showBack ? -1 : 1) * 0.055, 0, 1, 0, 0);
     var x = -cardW / 2, y = -cardH / 2;
 
-    if (transparent){
-      rr(ctx, x - 5, y - 5, cardW + 10, cardH + 10, 30);
-      ctx.strokeStyle = "rgba(255,255,255,.95)";
-      ctx.lineWidth = 9 / Math.max(scaleX, .18);
-      ctx.stroke();
-    }
     rr(ctx, x, y, cardW, cardH, 26);
     ctx.save();
     ctx.clip();
@@ -1882,10 +1859,6 @@
       var art = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
       art.addColorStop(0, "#141b3d"); art.addColorStop(.55, "#0a0f28"); art.addColorStop(1, "#1a1140");
       ctx.fillStyle = art; ctx.fillRect(x, y, cardW, cardH);
-      ctx.strokeStyle = "rgba(150,170,255,.35)"; ctx.lineWidth = 1.4;
-      [150, 118, 86].forEach(function(r){
-        ctx.beginPath(); ctx.arc(0, -34, r, 0, Math.PI * 2); ctx.stroke();
-      });
       ctx.strokeStyle = "#8fd8ff"; ctx.lineWidth = 3; ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(0, -118); ctx.lineTo(58, -58); ctx.lineTo(0, 34); ctx.lineTo(-58, -58); ctx.closePath();
@@ -1910,9 +1883,9 @@
       var personScale = 1.045 + dl * 0.012;
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,.5)";
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetX = -6 - px * 6;
-      ctx.shadowOffsetY = 10;
+      ctx.shadowBlur = 16 * u;
+      ctx.shadowOffsetX = (-6 - px * 6) * u;
+      ctx.shadowOffsetY = 10 * u;
       drawCover(ctx, assets.frontPerson, x, y, cardW, cardH, state.fit,
                 personOx, personOy, personScale);
       ctx.restore();
@@ -1926,7 +1899,7 @@
         ctx.globalCompositeOperation = "source-over";
       }
     } else if (img){
-      try { ctx.filter = "blur(14px) brightness(.72) saturate(1.25)"; } catch(e){}
+      try { ctx.filter = "blur(" + (14 * u).toFixed(1) + "px) brightness(.72) saturate(1.25)"; } catch(e){}
       drawCover(ctx, img, x, y, cardW, cardH, "cover", -px * 15, py * 10, 1.24);
       try { ctx.filter = "none"; } catch(e){}
       ctx.fillStyle = "rgba(5,8,25,.18)"; ctx.fillRect(x, y, cardW, cardH);
@@ -1956,9 +1929,10 @@
     foil.addColorStop(1, "rgba(94,255,196,0)");
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = foil; ctx.fillRect(x, y, cardW, cardH);
-    var glare = ctx.createRadialGradient(px * cardW * .38, -cardH * .22, 10,
-                                         px * cardW * .38, -cardH * .22, cardW * .85);
-    glare.addColorStop(0, "rgba(255,255,255," + (0.16 + tilt * .30) + ")");
+    var glare = ctx.createLinearGradient(x + sweep - cardW * .55, y + cardH,
+                                         x + sweep + cardW * .55, y);
+    glare.addColorStop(0, "rgba(255,255,255,0)");
+    glare.addColorStop(.5, "rgba(255,255,255," + (0.14 + tilt * .26) + ")");
     glare.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = glare; ctx.fillRect(x, y, cardW, cardH);
     ctx.fillStyle = "#ffffff";
@@ -1972,13 +1946,7 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
 
-    rr(ctx, x + 11, y + 11, cardW - 22, cardH - 22, 18);
-    ctx.strokeStyle = "rgba(255,255,255,.42)"; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.restore(); /* unclip */
-    rr(ctx, x, y, cardW, cardH, 26);
-    ctx.strokeStyle = "rgba(255,255,255,.55)";
-    ctx.lineWidth = 2 / Math.max(scaleX, .2);
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -1996,14 +1964,16 @@
       }
       var ranges = [mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]];
       var ch = ranges[0] >= ranges[1] && ranges[0] >= ranges[2] ? 0 : (ranges[1] >= ranges[2] ? 1 : 2);
-      return { range: ranges[ch], ch: ch };
+      /* split the box where it helps most: wide colour spread AND many
+         pixels, so rare outlier colours cannot steal palette slots */
+      return { range: ranges[ch], ch: ch, score: ranges[ch] * Math.sqrt(box.length) };
     }
     while (boxes.length < maxColors){
       var best = -1, bestInfo = null;
       for (var i = 0; i < boxes.length; i++){
         if (boxes[i].length < 2) continue;
         var info = channelRange(boxes[i]);
-        if (!bestInfo || info.range > bestInfo.range){ best = i; bestInfo = info; }
+        if (!bestInfo || info.score > bestInfo.score){ best = i; bestInfo = info; }
       }
       if (best < 0 || !bestInfo.range) break;
       var box = boxes.splice(best, 1)[0];
@@ -2023,7 +1993,10 @@
   }
   function gifLzw(indices){
     var clear = 256, eoi = 257, next = 258, codeSize = 9;
-    var dict = new Map(), out = [], bb = 0, bc = 0;
+    /* flat dictionary keyed by (prefix << 8) | nextPixel: far faster
+       than a Map at 1024x1024, which keeps high-res encoding usable */
+    var dict = new Int32Array(1 << 20).fill(-1);
+    var used = [], out = [], bb = 0, bc = 0;
     function emit(code){
       bb |= code << bc; bc += codeSize;
       while (bc >= 8){ out.push(bb & 255); bb >>= 8; bc -= 8; }
@@ -2032,14 +2005,16 @@
     var prefix = indices[0];
     for (var i = 1; i < indices.length; i++){
       var k = indices[i], key = (prefix << 8) | k;
-      var hit = dict.get(key);
-      if (hit !== undefined){ prefix = hit; continue; }
+      var hit = dict[key];
+      if (hit >= 0){ prefix = hit; continue; }
       emit(prefix);
       if (next < 4096){
-        dict.set(key, next++);
+        dict[key] = next++; used.push(key);
         if (next - 1 >= (1 << codeSize) && codeSize < 12) codeSize++;
       } else {
-        emit(clear); dict.clear(); next = 258; codeSize = 9;
+        emit(clear);
+        for (var u2 = 0; u2 < used.length; u2++) dict[used[u2]] = -1;
+        used.length = 0; next = 258; codeSize = 9;
       }
       prefix = k;
     }
@@ -2047,20 +2022,24 @@
     if (bc > 0) out.push(bb & 255);
     return out;
   }
-  function buildGif(assets, onProgress){
-    var S = 512;
-    var frameCount = assets.hasBack ? 34 : 24;
-    var delayCs = 10;
+  function buildGif(assets, onProgress, size){
+    var S = size || 1024;
+    /* ~15fps (was 10fps): smoother sheen/flip; loop kept tight so a
+       1024 GIF stays a sendable size */
+    var frameCount = assets.hasBack ? 40 : 26;
+    var delayCs = 7;
     var canvas = document.createElement("canvas");
     canvas.width = S; canvas.height = S;
     var ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    /* palette from sampled frames */
+    /* palette from sampled frames spread across the whole loop, so
+       front, back and foil colours all get palette slots */
     var samples = [];
-    for (var f = 0; f < 6; f++){
-      drawWaFrame(ctx, assets, f / 6, true);
+    var sampleStep = S >= 1024 ? 29 : 11;
+    for (var f = 0; f < 10; f++){
+      drawWaFrame(ctx, assets, f / 10, true, S);
       var data = ctx.getImageData(0, 0, S, S).data;
-      for (var p = 0; p < S * S; p += 8){
+      for (var p = 0; p < S * S; p += sampleStep){
         var q = p * 4;
         if (data[q + 3] >= 128) samples.push((data[q] << 16) | (data[q+1] << 8) | data[q+2]);
       }
@@ -2079,7 +2058,9 @@
       var best = 1, bestDist = Infinity;
       for (var i = 1; i <= colors.length; i++){
         var dr = cr - palette[i][0], dg = cg - palette[i][1], db = cb - palette[i][2];
-        var dist = dr*dr + dg*dg + db*db;
+        /* perceptual weighting: eyes notice green/red errors far more
+           than blue, so spend palette accuracy there */
+        var dist = 3*dr*dr + 4*dg*dg + 2*db*db;
         if (dist < bestDist){ bestDist = dist; best = i; }
       }
       cache[key] = best;
@@ -2093,21 +2074,50 @@
     palette.forEach(function(c){ bytes.push(c[0], c[1], c[2]); });
     pushStr("\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"); /* loop forever */
 
+    /* 4x4 Bayer ordered dithering: breaks up colour banding in the
+       foil gradients while staying regular enough for LZW to compress
+       (Floyd-Steinberg noise would inflate the file badly) */
+    var BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
     var chain = Promise.resolve();
     var frameIndex = 0;
     function encodeFrame(){
       var t = frameIndex / frameCount;
-      drawWaFrame(ctx, assets, t, true);
+      drawWaFrame(ctx, assets, t, true, S);
       var data = ctx.getImageData(0, 0, S, S).data;
       var indices = new Uint8Array(S * S);
-      for (var p = 0; p < S * S; p++){
-        var q = p * 4;
-        indices[p] = data[q + 3] < 128 ? 0 : nearest(data[q], data[q+1], data[q+2]);
+      var minX = S, minY = S, maxX = -1, maxY = -1;
+      for (var y = 0; y < S; y++){
+        var row = y * S, brow = (y & 3) << 2;
+        for (var x = 0; x < S; x++){
+          var p = row + x, q = p * 4;
+          if (data[q + 3] < 128) continue;
+          var dth = (BAYER[brow | (x & 3)] - 7.5) * 1.15;
+          indices[p] = nearest(
+            clamp(data[q] + dth, 0, 255),
+            clamp(data[q+1] + dth, 0, 255),
+            clamp(data[q+2] + dth, 0, 255));
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
       }
-      bytes.push(0x21, 0xF9, 4, 0x08, delayCs & 255, delayCs >> 8, 0, 0);
-      bytes.push(0x2C, 0, 0, 0, 0, S & 255, S >> 8, S & 255, S >> 8, 0);
+      if (maxX < 0){ minX = 0; minY = 0; maxX = 0; maxY = 0; }
+      /* encode only the card's bounding box (transparent margins are
+         static): disposal=2 restores transparency between frames */
+      var bw = maxX - minX + 1, bh = maxY - minY + 1;
+      var sub = new Uint8Array(bw * bh);
+      for (var sy = 0; sy < bh; sy++){
+        sub.set(indices.subarray((minY + sy) * S + minX, (minY + sy) * S + minX + bw), sy * bw);
+      }
+      /* GCE packed: disposal=2 (restore to transparent) + transparent
+         colour flag ON, transparent index 0 — without the flag the
+         "transparent" background renders as solid black */
+      bytes.push(0x21, 0xF9, 4, 0x09, delayCs & 255, delayCs >> 8, 0, 0);
+      bytes.push(0x2C, minX & 255, minX >> 8, minY & 255, minY >> 8,
+                 bw & 255, bw >> 8, bh & 255, bh >> 8, 0);
       bytes.push(8);
-      var coded = gifLzw(indices);
+      var coded = gifLzw(sub);
       for (var i = 0; i < coded.length; i += 255){
         var n = Math.min(255, coded.length - i);
         bytes.push(n);
@@ -2128,7 +2138,9 @@
 
   /* ---------- video (MP4 where supported, else WebM) ---------- */
   function buildVideo(assets, onProgress){
-    var S = 512;
+    /* 1080x1080 at high bitrate: WhatsApp re-encodes everything, so
+       feeding it a much sharper source is what survives compression */
+    var S = 1080;
     var canvas = document.createElement("canvas");
     canvas.width = S; canvas.height = S;
     var ctx = canvas.getContext("2d");
@@ -2149,8 +2161,8 @@
     var recorder;
     try {
       recorder = new MediaRecorder(stream, mime
-        ? { mimeType: mime, videoBitsPerSecond: 1600000 }
-        : { videoBitsPerSecond: 1600000 });
+        ? { mimeType: mime, videoBitsPerSecond: 14000000 }
+        : { videoBitsPerSecond: 14000000 });
     } catch(e){ return Promise.reject(e); }
     var chunks = [];
     recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
@@ -2161,16 +2173,16 @@
         var type = (recorder.mimeType || mime || "video/webm").split(";")[0];
         resolve({ blob: new Blob(chunks, { type: type }), type: type });
       };
-      drawWaFrame(ctx, assets, 0, false);
+      drawWaFrame(ctx, assets, 0, false, S);
       recorder.start(200);
       var start = performance.now();
       (function tick(now){
         var elapsed = now - start;
         var t = clamp(elapsed / durationMs, 0, 1);
-        drawWaFrame(ctx, assets, t % 1, false);
+        drawWaFrame(ctx, assets, t % 1, false, S);
         onProgress(t);
         if (elapsed < durationMs) requestAnimationFrame(tick);
-        else { drawWaFrame(ctx, assets, 0, false); setTimeout(function(){ recorder.stop(); }, 60); }
+        else { drawWaFrame(ctx, assets, 0, false, S); setTimeout(function(){ recorder.stop(); }, 60); }
       })(start);
     });
   }
@@ -2231,11 +2243,14 @@
   function waGenerate(kind){
     if (waGenerating) return;
     waSetBusy(true);
-    waSay(kind === "video" ? "正在錄製影片版全息卡…" : "正在生成 WhatsApp 貼圖動畫…", 4);
+    waSay(kind === "video" ? "正在錄製 1080 高清影片版全息卡…"
+                           : "正在生成 " + waGifSize + "×" + waGifSize + " 貼圖 GIF" +
+                             (waGifSize >= 1024 ? "（高清，生成需時較耐，請稍等）…" : "…"), 4);
     waAssets().then(function(assets){
       if (!assets.front || !assets.front.naturalWidth) throw new Error("no image");
       var progress = function(p){
-        waSay((kind === "video" ? "正在錄製影片版全息卡… " : "正在生成 WhatsApp 貼圖動畫… ") +
+        waSay((kind === "video" ? "正在錄製 1080 高清影片… "
+                                : "正在生成 " + waGifSize + "×" + waGifSize + " 貼圖 GIF… ") +
               Math.round(p * 100) + "%" +
               (assets.hasBack ? "（正面閃光 → 翻去背面 → 翻返正面）" : "（搖擺閃光循環）"),
               4 + p * 92);
@@ -2245,25 +2260,28 @@
           var ext = res.type === "video/mp4" ? "mp4" : "webm";
           var file = new File([res.blob], "holo-card-whatsapp." + ext, { type: res.type });
           waShowPreview(file, "video");
-          waSay("影片版整好喇（" + ext.toUpperCase() + "，約 " +
-                Math.max(1, Math.round(file.size / 1024)) + " KB），正在開啟分享選單，揀 WhatsApp 就得…" +
-                (ext === "webm" ? "如果 WhatsApp 唔接受 WebM，請改用貼圖動畫版。" : ""), 100);
+          waSay("高清影片整好喇（1080×1080 " + ext.toUpperCase() + "，約 " +
+                fmtSize(file.size) + "），正在開啟分享選單，揀 WhatsApp 就得…" +
+                (ext === "webm" ? "如果 WhatsApp 唔接受 WebM，請改用貼圖 GIF 版。" : ""), 100);
           return waShare(file, "video");
         });
       }
-      return buildGif(assets, progress).then(function(blob){
+      return buildGif(assets, progress, waGifSize).then(function(blob){
         var file = new File([blob], "holo-card-sticker.gif", { type: "image/gif" });
         waShowPreview(file, "gif");
-        waSay("貼圖動畫整好喇（512×512 循環 GIF，約 " +
-              Math.max(1, Math.round(file.size / 1024)) + " KB），正在開啟分享選單，揀 WhatsApp 就得…", 100);
+        waSay("貼圖 GIF 整好喇（" + waGifSize + "×" + waGifSize + " 循環 GIF，約 " +
+              fmtSize(file.size) + "），正在開啟分享選單，揀 WhatsApp 就得…" +
+              (file.size > 15 * 1024 * 1024
+                ? "檔案比較大，WhatsApp 可能壓縮得更勁甚至傳送失敗——想最清建議改用「高清影片」版。"
+                : ""), 100);
         return waShare(file, "gif");
       });
     }).catch(function(err){
       if (kind === "video"){
-        waSay("呢部裝置／瀏覽器錄唔到影片版。唔緊要，撳「傳送到 WhatsApp（貼圖動畫）」一樣 send 到。");
-        toast("影片版唔支援，請用貼圖動畫版。");
+        waSay("呢部裝置／瀏覽器錄唔到影片版。唔緊要，撳「傳送到 WhatsApp（貼圖 GIF 版）」一樣 send 到。");
+        toast("影片版唔支援，請用貼圖 GIF 版。");
       } else {
-        waSay("生成貼圖動畫失敗，請再試一次。");
+        waSay("生成貼圖 GIF 失敗，可以試吓揀「GIF 標準 512×512」，或者用高清影片版。");
         toast("生成失敗，請再試一次。");
       }
       void err;
@@ -2271,8 +2289,9 @@
   }
   waStickerBtn.addEventListener("click", function(){ waGenerate("gif"); });
   waQuickBtn.addEventListener("click", function(){
-    waGenerate("gif");
-    document.getElementById("waStickerBtn").scrollIntoView({ behavior: "smooth", block: "center" });
+    /* quick button = clearest result: 1080 high-bitrate video */
+    waGenerate("video");
+    document.getElementById("waVideoBtn").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   waVideoBtn.addEventListener("click", function(){ waGenerate("video"); });
 
