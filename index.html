@@ -143,6 +143,45 @@
   .hint{ color:var(--muted); font-size:13.5px; text-align:center; line-height:1.7; margin:0; }
   .hint b{ color:var(--ink); font-weight:500; }
 
+  /* tilt-to-change / shake play controls */
+  .play-bar{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+    width:min(460px,92vw);
+  }
+  .btn.motion-main{
+    flex:1 1 100%; border:none; font-size:16.5px; font-weight:700;
+    padding:15px 18px; color:#0a0f28;
+    background:linear-gradient(92deg,var(--cyan),var(--violet) 52%,var(--pink));
+    box-shadow:0 12px 32px rgba(124,93,250,.4);
+  }
+  .btn.motion-main:hover{ filter:brightness(1.08); background:linear-gradient(92deg,var(--cyan),var(--violet) 52%,var(--pink)); }
+  .btn.motion-main[aria-pressed="true"]{
+    background:linear-gradient(92deg,#7be495,var(--cyan)); color:#03251a;
+  }
+  .btn.play-toggle{ flex:1 1 100px; font-size:14.5px; padding:11px 8px; }
+  .tilt-meter{ width:min(420px,88vw); }
+  .tilt-meter-labels{
+    display:flex; justify-content:space-between; color:var(--faint);
+    font-size:12px; margin-bottom:5px;
+  }
+  .tilt-track{
+    position:relative; height:8px; border-radius:4px;
+    background:linear-gradient(90deg,var(--cyan),rgba(255,255,255,.14) 50%,var(--pink));
+  }
+  .tilt-dot{
+    position:absolute; top:50%; width:18px; height:18px; border-radius:50%;
+    background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 3px rgba(94,231,255,.3);
+    left:calc(50% + var(--tilt,0) * 44%); transform:translate(-50%,-50%);
+  }
+  .motion-status{
+    color:var(--muted); font-size:13px; text-align:center; line-height:1.65;
+    margin:0; max-width:460px;
+  }
+  #confettiCanvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:70;
+  }
+
   /* ---------- panel ---------- */
   .panel{
     background:var(--panel); border:1px solid var(--panel-line); border-radius:26px;
@@ -407,7 +446,21 @@
         </div>
       </div>
     </div>
-    <p class="hint"><b>拖動</b>旋轉卡片 · <b>點擊</b>翻去背面 · 電腦可用<b>方向鍵</b>調校角度</p>
+    <p class="hint"><b>拖動</b>旋轉卡片 · <b>點擊</b>翻面 · <b>傾斜手機試吓</b>左右變圖 · <b>搖一搖</b>有驚喜</p>
+    <div class="play-bar" role="group" aria-label="動態互動">
+      <button class="btn motion-main" id="motionBtn" type="button" aria-pressed="false">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        開啟動態感應（傾斜變圖＋搖一搖）
+      </button>
+      <button class="btn play-toggle" id="tiltSwapBtn" type="button" aria-pressed="true">傾斜變圖：開</button>
+      <button class="btn play-toggle" id="shakeBtn" type="button">搖一搖（試吓）</button>
+      <button class="btn play-toggle" id="soundBtn" type="button" aria-pressed="true">音效：開</button>
+    </div>
+    <div class="tilt-meter" aria-hidden="true">
+      <div class="tilt-meter-labels"><span>◀ 向左傾 · 正面</span><span>向右傾 · 背面 ▶</span></div>
+      <div class="tilt-track"><div class="tilt-dot" id="tiltDot"></div></div>
+    </div>
+    <p class="motion-status" id="motionStatus" role="status" aria-live="polite">手機撳上面「開啟動態感應」授權之後：向左傾顯示正面、向右傾變背面，人物同背景會有立體景深，搖一搖會觸發驚喜。電腦就左右移動滑鼠或者拖動卡片，撳 S 掣即係搖一搖。</p>
     <button class="btn wa-quick wa-btn" id="waQuickBtn" type="button">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg>
       傳送到 WhatsApp（高清，推薦）
@@ -416,7 +469,7 @@
 
   <section class="panel" aria-label="製作全息卡">
     <h1>將圖片變成<br /><span class="grad">互動全息卡</span></h1>
-    <p class="lede">同時上載正面同背面兩張相，即刻套用彩虹箔面、視差層次同輪廓發光效果，點擊卡片就可以翻面。正面仲可以拆成<b>背景＋人物</b>兩層，搖擺嗰陣人物浮喺背景前面，有真 3D 效果。Mac、Windows、手機開瀏覽器就用到，唔使安裝。</p>
+    <p class="lede">同時上載正面同背面兩張相，即刻套用彩虹箔面、視差層次同輪廓發光效果。手機撳「開啟動態感應」之後，<b>向左傾顯示正面、向右傾變背面</b>，正面拆成<b>背景＋人物</b>兩層會有<b>立體景深</b>，<b>搖一搖</b>仲會觸發驚喜翻面同閃光。Mac、Windows、手機開瀏覽器就用到，唔使安裝。</p>
 
     <div class="group">
       <p class="group-label">1 · 上載正面、背面同 3D 分層</p>
@@ -551,10 +604,6 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3-5 6-5 9 0s6 5 9 0"/></svg>
           自動搖擺
         </button>
-        <button class="btn" id="motionBtn" type="button" aria-pressed="false" hidden>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
-          手機動態感應
-        </button>
       </div>
     </div>
 
@@ -605,12 +654,13 @@
           匯出 HTML 成品（下載）
         </button>
       </div>
-      <p class="export-note">撳「分享」會開啟系統分享選單，喺 iPhone、iPad 同 Mac 可以揀 <b>AirDrop</b> 直接傳俾身邊嘅人；如果裝置唔支援直接分享檔案，就會自動改為下載。成品係一個獨立 HTML 檔案，正面（包括背景／人物 3D 分層）、背面相片連效果全部包喺入面，離線開到，喺任何裝置嘅瀏覽器都玩到拖動旋轉、翻面同人物視差。</p>
+      <p class="export-note">撳「分享」會開啟系統分享選單，喺 iPhone、iPad 同 Mac 可以揀 <b>AirDrop</b> 直接傳俾身邊嘅人；如果裝置唔支援直接分享檔案，就會自動改為下載。成品係一個獨立 HTML 檔案，正面（包括背景／人物 3D 分層）、背面相片連效果全部包喺入面，離線開到。朋友用手機開檔案，撳「開啟動態感應」授權之後，就可以<b>左右傾斜變圖、立體景深、搖一搖觸發驚喜</b>，好似 send 條 link 俾佢玩咁。</p>
     </div>
   </section>
 </main>
 
 <div class="drop-overlay" id="dropOverlay" aria-hidden="true">放手即刻換圖（兩張：第一張正面、第二張背面）</div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -700,7 +750,9 @@
     /* front 3D split layers */
     frontBgDataUrl: null, frontBgName: null,
     frontPersonDataUrl: null, frontPersonName: null,
-    layered: false, autoSplitting: false
+    layered: false, autoSplitting: false,
+    /* tilt-to-change image / shake surprise */
+    tiltSwap: true, tilt: 0, flash: 0, sound: true
   };
   var swayBtn = document.getElementById("swayBtn");
   swayBtn.setAttribute("aria-pressed", state.sway ? "true" : "false");
@@ -1321,6 +1373,8 @@
   document.getElementById("flipBtn").addEventListener("click", flip);
   document.getElementById("resetBtn").addEventListener("click", function(){
     state.targetX = 0; state.targetY = 0;
+    motionBase = null; /* recalibrate: current phone angle becomes neutral */
+    setTilt(0);
     if (state.flipped) flip();
   });
   swayBtn.addEventListener("click", function(){
@@ -1328,40 +1382,253 @@
     swayBtn.setAttribute("aria-pressed", state.sway ? "true" : "false");
   });
 
-  /* device orientation (phones) */
+  /* ================================================================
+     左右傾斜變圖 + 立體景深 + 搖一搖觸發
+     DeviceOrientation gamma drives the card tilt (and, through the
+     render loop, the background/person parallax = 3D depth).
+     Tilting past a threshold flips front<->back with hysteresis, so
+     holding the phone near neutral never flickers between images.
+     DeviceMotion acceleration spikes trigger the shake surprise.
+     Desktop fallback: mouse left/right = tilt, S key / button = shake.
+     ================================================================ */
   var motionBtn = document.getElementById("motionBtn");
+  var tiltSwapBtn = document.getElementById("tiltSwapBtn");
+  var shakeBtn = document.getElementById("shakeBtn");
+  var soundBtn = document.getElementById("soundBtn");
+  var motionStatus = document.getElementById("motionStatus");
+  var tiltDot = document.getElementById("tiltDot");
+  var motionLabelOff = motionBtn.innerHTML;
   var motionOn = false, motionBase = null;
+  var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+
+  function motionSay(msg){ motionStatus.textContent = msg; }
+
+  /* tilt: -1 = fully left (front), +1 = fully right (back) */
+  function setTilt(v){
+    state.tilt = clamp(v, -1, 1);
+    if (tiltDot) tiltDot.style.setProperty("--tilt", state.tilt.toFixed(3));
+    if (!state.tiltSwap) return;
+    if (state.tilt > 0.55 && !state.flipped){
+      flip();
+      motionSay("向右傾——變咗背面！向左傾就會變返正面，搖一搖有驚喜。");
+    } else if (state.tilt < -0.55 && state.flipped){
+      flip();
+      motionSay("向左傾——變返正面！向右傾就會變背面，搖一搖有驚喜。");
+    }
+  }
+
+  /* --- surprise sound (WebAudio chime, mutable) --- */
+  var audioCtx = null;
+  function ensureAudio(){
+    if (!state.sound) return null;
+    try {
+      if (!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch(e){ return null; }
+  }
+  function playChime(){
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    [880, 1174.66, 1567.98].forEach(function(freq, i){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      var t0 = ctx.currentTime + i * 0.09;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.15, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + 0.6);
+    });
+  }
+
+  /* --- confetti / sparkle burst --- */
+  var confettiCanvas = document.getElementById("confettiCanvas");
+  var confettiCtx = confettiCanvas.getContext("2d");
+  var particles = [], confettiRunning = false;
+  function confettiBurst(){
+    if (reduceMotion) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    confettiCanvas.width = window.innerWidth * dpr;
+    confettiCanvas.height = window.innerHeight * dpr;
+    var r = card.getBoundingClientRect();
+    var cx = (r.left + r.width / 2) * dpr, cy = (r.top + r.height / 2) * dpr;
+    var colors = ["#5ee7ff", "#a78bfa", "#f472b6", "#fcd34d", "#7be495", "#ffffff"];
+    for (var i = 0; i < 140; i++){
+      var ang = Math.random() * Math.PI * 2;
+      var speed = (2.5 + Math.random() * 8) * dpr;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed - 3.5 * dpr,
+        size: (4 + Math.random() * 7) * dpr,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+        color: colors[i % colors.length],
+        life: 1, decay: 0.007 + Math.random() * 0.009,
+        circle: Math.random() < 0.4
+      });
+    }
+    if (!confettiRunning){
+      confettiRunning = true;
+      requestAnimationFrame(confettiTick);
+    }
+  }
+  function confettiTick(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    particles = particles.filter(function(pt){ return pt.life > 0; });
+    particles.forEach(function(pt){
+      pt.x += pt.vx; pt.y += pt.vy;
+      pt.vy += 0.22 * dpr; pt.vx *= 0.99;
+      pt.rot += pt.vr; pt.life -= pt.decay;
+      confettiCtx.save();
+      confettiCtx.translate(pt.x, pt.y);
+      confettiCtx.rotate(pt.rot);
+      confettiCtx.globalAlpha = Math.max(pt.life, 0);
+      confettiCtx.fillStyle = pt.color;
+      if (pt.circle){
+        confettiCtx.beginPath();
+        confettiCtx.arc(0, 0, pt.size / 2, 0, Math.PI * 2);
+        confettiCtx.fill();
+      } else {
+        confettiCtx.fillRect(-pt.size / 2, -pt.size / 4, pt.size, pt.size / 2);
+      }
+      confettiCtx.restore();
+    });
+    if (particles.length) requestAnimationFrame(confettiTick);
+    else {
+      confettiRunning = false;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+  }
+
+  /* --- shake surprise: flip + flash + confetti + chime --- */
+  var lastShakeAt = 0, shakeHits = [], lastAccG = null;
+  function triggerShake(force){
+    var now = Date.now();
+    if (!force && now - lastShakeAt < 1500) return; /* cooldown */
+    lastShakeAt = now; shakeHits = [];
+    flip();
+    state.flash = 1;
+    confettiBurst();
+    playChime();
+    if (navigator.vibrate){ try { navigator.vibrate(60); } catch(e){} }
+    motionSay("搖一搖驚喜！卡片翻面加閃光。再搖一次又會翻返，左右傾斜可以變圖。");
+    toast("搖一搖驚喜！✨");
+  }
+  function onMotion(e){
+    var now = Date.now();
+    if (now - lastShakeAt < 1500) return;
+    var spike = false;
+    var a = e.acceleration;
+    if (a && a.x !== null && a.x !== undefined){
+      var mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+      spike = mag > 24;
+    } else {
+      var g = e.accelerationIncludingGravity;
+      if (!g || g.x === null || g.x === undefined) return;
+      if (lastAccG){
+        var dx = g.x - lastAccG.x, dy = g.y - lastAccG.y, dz = g.z - lastAccG.z;
+        spike = Math.sqrt(dx * dx + dy * dy + dz * dz) > 20;
+      }
+      lastAccG = { x: g.x, y: g.y, z: g.z };
+    }
+    if (!spike) return;
+    /* a real shake spikes repeatedly; one bump alone does not count */
+    shakeHits = shakeHits.filter(function(t){ return now - t < 700; });
+    shakeHits.push(now);
+    if (shakeHits.length >= 2) triggerShake(false);
+  }
+
+  /* --- orientation: card tilt + depth parallax + tilt-to-change --- */
   function onOrientation(e){
     if (state.dragging || e.gamma === null || e.beta === null) return;
     if (!motionBase) motionBase = { gamma: e.gamma, beta: e.beta };
-    state.targetY = clamp((e.gamma - motionBase.gamma) * 1.4, -42, 42);
-    state.targetX = clamp((motionBase.beta - e.beta) * 1.1, -30, 30);
+    var dGamma = e.gamma - motionBase.gamma;
+    var dBeta = e.beta - motionBase.beta;
+    state.targetY = clamp(dGamma * 1.5, -42, 42);
+    state.targetX = clamp(-dBeta * 1.1, -30, 30);
+    /* smooth the tilt value so the front/back switch is stable */
+    setTilt(state.tilt * 0.55 + clamp(dGamma / 26, -1, 1) * 0.45);
   }
-  if (typeof DeviceOrientationEvent !== "undefined" &&
-      (typeof DeviceOrientationEvent.requestPermission === "function" || "ontouchstart" in window)){
-    motionBtn.hidden = false;
-    motionBtn.addEventListener("click", function(){
-      if (motionOn){
-        window.removeEventListener("deviceorientation", onOrientation);
-        motionOn = false; motionBase = null;
-        motionBtn.setAttribute("aria-pressed","false");
-        return;
+
+  function enableMotion(note){
+    motionOn = true; motionBase = null; lastAccG = null; shakeHits = [];
+    state.sway = false; swayBtn.setAttribute("aria-pressed", "false");
+    window.addEventListener("deviceorientation", onOrientation);
+    window.addEventListener("devicemotion", onMotion);
+    motionBtn.setAttribute("aria-pressed", "true");
+    motionBtn.textContent = "動態感應已開啟（撳掣關閉）";
+    ensureAudio(); /* unlock audio inside the tap, for the shake chime */
+    motionSay(note || "動態感應已開啟！傾斜手機試吓：向左正面、向右背面，人物同背景有立體景深；搖一搖有驚喜。想重新校準中間位，撳「回正」。");
+    toast("動態感應已開啟，傾斜手機試吓，搖一搖有驚喜！");
+  }
+  function disableMotion(){
+    window.removeEventListener("deviceorientation", onOrientation);
+    window.removeEventListener("devicemotion", onMotion);
+    motionOn = false; motionBase = null;
+    motionBtn.setAttribute("aria-pressed", "false");
+    motionBtn.innerHTML = motionLabelOff;
+    motionSay("動態感應已關閉。你仍然可以拖動卡片、左右移動滑鼠變圖，或者撳「搖一搖」試吓。");
+  }
+  motionBtn.addEventListener("click", function(){
+    if (motionOn){ disableMotion(); return; }
+    /* iOS Safari: both permissions must be asked from this tap */
+    var asks = [];
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function")
+        asks.push(DeviceOrientationEvent.requestPermission());
+    } catch(e){}
+    try {
+      if (typeof DeviceMotionEvent !== "undefined" &&
+          typeof DeviceMotionEvent.requestPermission === "function")
+        asks.push(DeviceMotionEvent.requestPermission());
+    } catch(e){}
+    if (!asks.length){
+      /* Android / desktop: no permission prompt, just start listening */
+      enableMotion(isTouch ? null :
+        "電腦版互動已開啟：左右移動滑鼠或者拖動卡片就會左右變圖，撳 S 掣或者「搖一搖」掣觸發驚喜。");
+      return;
+    }
+    Promise.all(asks.map(function(p){
+      return p.catch(function(){ return "denied"; });
+    })).then(function(results){
+      if (results.indexOf("granted") >= 0){
+        enableMotion(results.indexOf("denied") >= 0 ?
+          "部分感應未獲授權，已開啟可用嘅部分。傾斜手機試吓，搖一搖有驚喜；唔得就拖動卡片。" : null);
+      } else {
+        motionSay("未獲授權使用動態感應（iOS 彈窗要撳「允許」）。唔緊要：你仍然可以拖動卡片左右變圖，撳「搖一搖」掣觸發驚喜。");
+        toast("未獲授權使用動態感應，你仍然可以拖動卡片。");
       }
-      function enable(){
-        motionOn = true; motionBase = null;
-        state.sway = false; swayBtn.setAttribute("aria-pressed","false");
-        window.addEventListener("deviceorientation", onOrientation);
-        motionBtn.setAttribute("aria-pressed","true");
-        toast("動態感應已開啟，傾斜手機就可以轉動卡片。");
-      }
-      if (typeof DeviceOrientationEvent.requestPermission === "function"){
-        DeviceOrientationEvent.requestPermission().then(function(res){
-          if (res === "granted") enable();
-          else toast("未獲授權使用動態感應，你仍然可以拖動卡片。");
-        }).catch(function(){ toast("呢部裝置唔支援動態感應，你仍然可以拖動卡片。"); });
-      } else { enable(); }
     });
-  }
+  });
+
+  tiltSwapBtn.addEventListener("click", function(){
+    state.tiltSwap = !state.tiltSwap;
+    tiltSwapBtn.setAttribute("aria-pressed", state.tiltSwap ? "true" : "false");
+    tiltSwapBtn.textContent = state.tiltSwap ? "傾斜變圖：開" : "傾斜變圖：關";
+    motionSay(state.tiltSwap
+      ? "傾斜變圖已開啟：向左傾顯示正面，向右傾變背面。"
+      : "傾斜變圖已關閉：傾斜只會轉動卡片同做立體景深，點擊卡片先翻面。");
+    if (state.tiltSwap) setTilt(state.tilt);
+  });
+  shakeBtn.addEventListener("click", function(){ triggerShake(true); });
+  soundBtn.addEventListener("click", function(){
+    state.sound = !state.sound;
+    soundBtn.setAttribute("aria-pressed", state.sound ? "true" : "false");
+    soundBtn.textContent = state.sound ? "音效：開" : "音效：關";
+    if (state.sound) ensureAudio();
+  });
+  window.addEventListener("keydown", function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "s" || e.key === "S") triggerShake(true);
+  });
 
   /* ---------- pointer interaction ---------- */
   var pointer = null;
@@ -1378,6 +1645,7 @@
     pointer.x = e.clientX; pointer.y = e.clientY;
     state.targetY = clamp(state.targetY + dx * 0.32, -48, 48);
     state.targetX = clamp(state.targetX - dy * 0.28, -32, 32);
+    setTilt(state.targetY / 42); /* drag left = front, drag right = back */
   });
   function endPointer(e){
     if (!pointer || e.pointerId !== pointer.id) return;
@@ -1401,6 +1669,7 @@
     if (Math.abs(px) < 0.75 && Math.abs(py) < 0.75){
       state.targetY = clamp(px * 34, -48, 48);
       state.targetX = clamp(-py * 26, -32, 32);
+      setTilt(px * 1.6); /* mouse left = front, mouse right = back */
     }
   });
 
@@ -1412,7 +1681,7 @@
     else if (e.key === "ArrowDown") state.targetX = clamp(state.targetX - step, -32, 32);
     else if (e.key === "Enter" || e.key === " ") flip();
     else handled = false;
-    if (handled){ e.preventDefault(); if (state.sway){ state.sway = false; swayBtn.setAttribute("aria-pressed","false"); } }
+    if (handled){ e.preventDefault(); setTilt(state.targetY / 42); if (state.sway){ state.sway = false; swayBtn.setAttribute("aria-pressed","false"); } }
   });
 
   /* ---------- render loop ---------- */
@@ -1429,7 +1698,9 @@
     state.rotY += (goalY - state.rotY) * ease;
     state.rotX += (goalX - state.rotX) * ease;
 
-    card.style.transform = "rotateX(" + state.rotX.toFixed(2) + "deg) rotateY(" + state.rotY.toFixed(2) + "deg)";
+    if (state.flash > 0) state.flash = Math.max(0, state.flash * 0.94 - 0.004);
+    card.style.transform = "rotateX(" + state.rotX.toFixed(2) + "deg) rotateY(" + state.rotY.toFixed(2) +
+      "deg) scale(" + (1 + state.flash * 0.05).toFixed(3) + ")";
 
     /* normalized view direction of the visible face */
     var faceY = ((state.rotY % 360) + 360) % 360;
@@ -1459,8 +1730,8 @@
          the person travels further with it and sits slightly larger,
          so the two layers visibly separate. Depth (-3..+3) controls
          how far apart they move. */
-      layerBg.style.transform = "translate(" + (-px*9).toFixed(1) + "px," + (py*6).toFixed(1) + "px)";
-      var personTransform = "translate(" + (px*(11 + d*6)).toFixed(1) + "px," +
+      layerBg.style.transform = "translate(" + (-px*10).toFixed(1) + "px," + (py*6).toFixed(1) + "px)";
+      var personTransform = "translate(" + (px*(14 + d*7)).toFixed(1) + "px," +
         (-py*(7 + d*3.5)).toFixed(1) + "px) scale(" + (1.045 + d*0.012).toFixed(3) + ")";
       layerPerson.style.transform = personTransform;
       layerContour.style.transform = personTransform;
@@ -1488,19 +1759,19 @@
     var root = document.documentElement.style;
     faceFront.style.setProperty("--foil-x", (50 + px*75) + "%");
     faceFront.style.setProperty("--foil-y", (50 - py*55) + "%");
-    faceFront.style.setProperty("--foil-o", (0.16 + tilt*0.42).toFixed(3));
+    faceFront.style.setProperty("--foil-o", clamp(0.16 + tilt*0.42 + state.flash*0.55, 0, 1).toFixed(3));
     faceFront.style.setProperty("--glare-x", (50 + px*46) + "%");
     faceFront.style.setProperty("--glare-y", (50 - py*40) + "%");
-    faceFront.style.setProperty("--glare-o", (0.28 + tilt*0.5).toFixed(3));
+    faceFront.style.setProperty("--glare-o", clamp(0.28 + tilt*0.5 + state.flash*0.5, 0, 1).toFixed(3));
     faceFront.style.setProperty("--spark-x", (px*-22) + "px");
     faceFront.style.setProperty("--spark-y", (py*16) + "px");
     var back = faceBack;
     back.style.setProperty("--foil-x", (50 - px*75) + "%");
     back.style.setProperty("--foil-y", (50 - py*55) + "%");
-    back.style.setProperty("--foil-o", (0.14 + tilt*0.4).toFixed(3));
+    back.style.setProperty("--foil-o", clamp(0.14 + tilt*0.4 + state.flash*0.55, 0, 1).toFixed(3));
     back.style.setProperty("--glare-x", (50 - px*46) + "%");
     back.style.setProperty("--glare-y", (50 - py*40) + "%");
-    back.style.setProperty("--glare-o", (0.26 + tilt*0.48).toFixed(3));
+    back.style.setProperty("--glare-o", clamp(0.26 + tilt*0.48 + state.flash*0.5, 0, 1).toFixed(3));
     back.style.setProperty("--spark-x", (px*22) + "px");
     back.style.setProperty("--spark-y", (py*16) + "px");
 
@@ -1583,45 +1854,115 @@
     '.controls{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}.ctl{display:flex;flex-direction:column;gap:4px;font-size:14px}.ctl b{font-weight:500}.ctl .en{color:#6f7aa3;font-size:12px;letter-spacing:.06em;margin-left:6px}' +
     'input[type=range]{width:210px;height:36px;accent-color:#8b7cf6;cursor:pointer}' +
     '.hint{color:#a7b0d4;font-size:13.5px;margin:0;text-align:center}' +
+    '.playbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(460px,92vw)}' +
+    'button{font:inherit;cursor:pointer;min-height:48px;border-radius:13px;border:1px solid rgba(150,170,255,.35);background:rgba(255,255,255,.06);color:#eef1ff;padding:11px 14px;font-size:15px}' +
+    '#motionBtn{flex:1 1 100%;border:none;font-weight:700;font-size:16.5px;color:#0a0f28;background:linear-gradient(92deg,#5ee7ff,#a78bfa 52%,#f472b6);box-shadow:0 12px 32px rgba(124,93,250,.4)}' +
+    '#motionBtn[aria-pressed="true"]{background:linear-gradient(92deg,#7be495,#5ee7ff);color:#03251a}' +
+    '.playbar .tog{flex:1 1 120px}' +
+    '.status{color:#a7b0d4;font-size:13.5px;margin:0;text-align:center;line-height:1.65;max-width:460px}' +
+    '#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}' +
     '<\/style></head><body>' +
     '<div class="stage" id="stage"><div class="card" id="card">' +
     '<div class="face" id="front">' + frontLayersHtml + contourImg +
     '<div class="foil" id="foilF"></div><div class="sparkle" id="sparkF"></div><div class="glare" id="glareF"></div></div>' +
     backFaceHtml +
     '</div></div>' +
+    '<div class="playbar"><button id="motionBtn" type="button" aria-pressed="false">開啟動態感應（傾斜變圖＋搖一搖）</button>' +
+    '<button class="tog" id="tiltBtn" type="button" aria-pressed="true">傾斜變圖：開</button>' +
+    '<button class="tog" id="shakeBtn" type="button">搖一搖（試吓）</button>' +
+    '<button class="tog" id="soundBtn" type="button" aria-pressed="true">音效：開</button></div>' +
+    '<p class="status" id="status">手機撳「開啟動態感應」授權之後：向左傾顯示正面、向右傾變背面，人物同背景有立體景深，搖一搖有驚喜。電腦左右移動滑鼠變圖，撳 S 掣即係搖一搖。</p>' +
+    '<canvas id="confetti"></canvas>' +
     '<div class="controls">' +
     '<label class="ctl"><span><b>深度</b><span class="en">DEPTH</span> <span id="dv"></span></span><input type="range" id="depth" min="-3" max="3" step="0.01" value="' + depth + '"></label>' +
     '<label class="ctl"><span><b>輪廓發光</b><span class="en">CONTOUR GLOW</span> <span id="gv"></span></span><input type="range" id="glow" min="0" max="3" step="0.01" value="' + glow + '"></label>' +
-    '</div><p class="hint">拖動旋轉卡片 · 點擊翻去背面 · 方向鍵調校角度</p>' +
+    '</div><p class="hint">拖動旋轉 · 點擊翻面 · 傾斜手機試吓左右變圖 · 搖一搖有驚喜</p>' +
     '<script>(function(){var card=document.getElementById("card"),stage=document.getElementById("stage"),' +
     'bg=document.getElementById("bg"),main=document.getElementById("main"),person=document.getElementById("person"),contour=document.getElementById("contour"),' +
     'bgBack=document.getElementById("bgBack"),mainBack=document.getElementById("mainBack"),contourBack=document.getElementById("contourBack"),' +
     'front=document.getElementById("front"),back=document.getElementById("backFace"),' +
     'depthEl=document.getElementById("depth"),glowEl=document.getElementById("glow");' +
     'var rx=7,ry=-15,tx=7,ty=-15,flipY=0,dragging=false,ptr=null;' +
+    'var flipped=false,tiltSwap=true,tiltVal=0,flash=0,sound=true,motionOn=false,base=null,lastShake=0,hits=[],lastG=null,audioCtx=null,parts=[],confRun=false;' +
+    'var motionBtn=document.getElementById("motionBtn"),tiltBtn=document.getElementById("tiltBtn"),shakeBtn=document.getElementById("shakeBtn"),soundBtn=document.getElementById("soundBtn"),statusEl=document.getElementById("status"),conf=document.getElementById("confetti"),cctx=conf.getContext("2d");' +
     'function clamp(v,a,b){return Math.max(a,Math.min(b,v))}' +
     'function labels(){document.getElementById("dv").textContent=(parseFloat(depthEl.value)>0?"+":"")+parseFloat(depthEl.value).toFixed(2);document.getElementById("gv").textContent=parseFloat(glowEl.value).toFixed(2)}' +
     'depthEl.addEventListener("input",labels);glowEl.addEventListener("input",labels);labels();' +
+    'function flipCard(){flipped=!flipped;flipY+=180}' +
+    'function say(m){statusEl.textContent=m}' +
+    'function setTilt(v){tiltVal=clamp(v,-1,1);if(!tiltSwap)return;' +
+    'if(tiltVal>0.55&&!flipped){flipCard();say("向右傾——變咗背面！向左傾變返正面，搖一搖有驚喜。")}' +
+    'else if(tiltVal<-0.55&&flipped){flipCard();say("向左傾——變返正面！向右傾變背面，搖一搖有驚喜。")}}' +
+    'function ensureAudio(){if(!sound)return null;try{if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC()}if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}catch(e){return null}}' +
+    'function chime(){var ctx=ensureAudio();if(!ctx)return;[880,1174.66,1567.98].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;var t0=ctx.currentTime+i*0.09;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.15,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+0.6)})}' +
+    'function burst(){var dpr=Math.min(window.devicePixelRatio||1,2);conf.width=window.innerWidth*dpr;conf.height=window.innerHeight*dpr;' +
+    'var r=card.getBoundingClientRect(),cx=(r.left+r.width/2)*dpr,cy=(r.top+r.height/2)*dpr;' +
+    'var cols=["#5ee7ff","#a78bfa","#f472b6","#fcd34d","#7be495","#ffffff"];' +
+    'for(var i=0;i<140;i++){var ang=Math.random()*Math.PI*2,sp=(2.5+Math.random()*8)*dpr;' +
+    'parts.push({x:cx,y:cy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-3.5*dpr,size:(4+Math.random()*7)*dpr,rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,color:cols[i%cols.length],life:1,decay:0.007+Math.random()*0.009,circle:Math.random()<0.4})}' +
+    'if(!confRun){confRun=true;requestAnimationFrame(confTick)}}' +
+    'function confTick(){var dpr=Math.min(window.devicePixelRatio||1,2);cctx.clearRect(0,0,conf.width,conf.height);' +
+    'parts=parts.filter(function(pt){return pt.life>0});' +
+    'parts.forEach(function(pt){pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.22*dpr;pt.vx*=0.99;pt.rot+=pt.vr;pt.life-=pt.decay;' +
+    'cctx.save();cctx.translate(pt.x,pt.y);cctx.rotate(pt.rot);cctx.globalAlpha=Math.max(pt.life,0);cctx.fillStyle=pt.color;' +
+    'if(pt.circle){cctx.beginPath();cctx.arc(0,0,pt.size/2,0,Math.PI*2);cctx.fill()}else{cctx.fillRect(-pt.size/2,-pt.size/4,pt.size,pt.size/2)}cctx.restore()});' +
+    'if(parts.length)requestAnimationFrame(confTick);else{confRun=false;cctx.clearRect(0,0,conf.width,conf.height)}}' +
+    'function triggerShake(force){var now=Date.now();if(!force&&now-lastShake<1500)return;lastShake=now;hits=[];' +
+    'flipCard();flash=1;burst();chime();if(navigator.vibrate){try{navigator.vibrate(60)}catch(e){}}' +
+    'say("搖一搖驚喜！卡片翻面加閃光。再搖一次又會翻返，左右傾斜可以變圖。")}' +
+    'function onMotion(e){var now=Date.now();if(now-lastShake<1500)return;var spike=false,a=e.acceleration;' +
+    'if(a&&a.x!==null&&a.x!==undefined){spike=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z)>24}' +
+    'else{var g=e.accelerationIncludingGravity;if(!g||g.x===null||g.x===undefined)return;' +
+    'if(lastG){var dx=g.x-lastG.x,dy=g.y-lastG.y,dz=g.z-lastG.z;spike=Math.sqrt(dx*dx+dy*dy+dz*dz)>20}' +
+    'lastG={x:g.x,y:g.y,z:g.z}}' +
+    'if(!spike)return;hits=hits.filter(function(t){return now-t<700});hits.push(now);if(hits.length>=2)triggerShake(false)}' +
+    'function onOrient(e){if(dragging||e.gamma===null||e.beta===null)return;' +
+    'if(!base)base={gamma:e.gamma,beta:e.beta};var dg=e.gamma-base.gamma,db=e.beta-base.beta;' +
+    'ty=clamp(dg*1.5,-42,42);tx=clamp(-db*1.1,-30,30);setTilt(tiltVal*0.55+clamp(dg/26,-1,1)*0.45)}' +
+    'function enableMotion(note){motionOn=true;base=null;lastG=null;hits=[];' +
+    'window.addEventListener("deviceorientation",onOrient);window.addEventListener("devicemotion",onMotion);' +
+    'motionBtn.setAttribute("aria-pressed","true");motionBtn.textContent="動態感應已開啟（撳掣關閉）";ensureAudio();' +
+    'say(note||"動態感應已開啟！傾斜手機試吓：向左正面、向右背面，人物同背景有立體景深；搖一搖有驚喜。")}' +
+    'motionBtn.addEventListener("click",function(){' +
+    'if(motionOn){window.removeEventListener("deviceorientation",onOrient);window.removeEventListener("devicemotion",onMotion);motionOn=false;base=null;' +
+    'motionBtn.setAttribute("aria-pressed","false");motionBtn.textContent="開啟動態感應（傾斜變圖＋搖一搖）";' +
+    'say("動態感應已關閉。你仍然可以拖動卡片左右變圖，或者撳「搖一搖」試吓。");return}' +
+    'var asks=[];' +
+    'try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")asks.push(DeviceOrientationEvent.requestPermission())}catch(e){}' +
+    'try{if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function")asks.push(DeviceMotionEvent.requestPermission())}catch(e){}' +
+    'if(!asks.length){enableMotion(("ontouchstart" in window||navigator.maxTouchPoints>0)?null:"電腦版互動已開啟：左右移動滑鼠或者拖動卡片就會左右變圖，撳 S 掣或者「搖一搖」掣觸發驚喜。");return}' +
+    'Promise.all(asks.map(function(p){return p.catch(function(){return "denied"})})).then(function(res){' +
+    'if(res.indexOf("granted")>=0)enableMotion(res.indexOf("denied")>=0?"部分感應未獲授權，已開啟可用嘅部分。傾斜手機試吓，搖一搖有驚喜；唔得就拖動卡片。":null);' +
+    'else say("未獲授權使用動態感應（iOS 彈窗要撳「允許」）。唔緊要：你仍然可以拖動卡片左右變圖，撳「搖一搖」掣觸發驚喜。")})});' +
+    'tiltBtn.addEventListener("click",function(){tiltSwap=!tiltSwap;tiltBtn.setAttribute("aria-pressed",tiltSwap?"true":"false");' +
+    'tiltBtn.textContent=tiltSwap?"傾斜變圖：開":"傾斜變圖：關";' +
+    'say(tiltSwap?"傾斜變圖已開啟：向左傾顯示正面，向右傾變背面。":"傾斜變圖已關閉：傾斜只會轉動卡片同做立體景深，點擊卡片先翻面。");if(tiltSwap)setTilt(tiltVal)});' +
+    'shakeBtn.addEventListener("click",function(){triggerShake(true)});' +
+    'soundBtn.addEventListener("click",function(){sound=!sound;soundBtn.setAttribute("aria-pressed",sound?"true":"false");soundBtn.textContent=sound?"音效：開":"音效：關";if(sound)ensureAudio()});' +
+    'stage.addEventListener("pointermove",function(e){if(dragging||e.pointerType!=="mouse"||e.buttons)return;' +
+    'var r=card.getBoundingClientRect(),px2=(e.clientX-r.left)/r.width-0.5,py2=(e.clientY-r.top)/r.height-0.5;' +
+    'if(Math.abs(px2)<0.75&&Math.abs(py2)<0.75){ty=clamp(px2*34,-48,48);tx=clamp(-py2*26,-32,32);setTilt(px2*1.6)}});' +
     'stage.addEventListener("pointerdown",function(e){ptr={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0,t:Date.now()};dragging=true;stage.setPointerCapture(e.pointerId)});' +
-    'stage.addEventListener("pointermove",function(e){if(!ptr||e.pointerId!==ptr.id)return;var dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.moved+=Math.abs(dx)+Math.abs(dy);ptr.x=e.clientX;ptr.y=e.clientY;ty=clamp(ty+dx*.32,-48,48);tx=clamp(tx-dy*.28,-32,32)});' +
-    'function end(e){if(!ptr||e.pointerId!==ptr.id)return;var tap=ptr.moved<8&&Date.now()-ptr.t<450;ptr=null;dragging=false;if(tap)flipY+=180}' +
+    'stage.addEventListener("pointermove",function(e){if(!ptr||e.pointerId!==ptr.id)return;var dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.moved+=Math.abs(dx)+Math.abs(dy);ptr.x=e.clientX;ptr.y=e.clientY;ty=clamp(ty+dx*.32,-48,48);tx=clamp(tx-dy*.28,-32,32);setTilt(ty/42)});' +
+    'function end(e){if(!ptr||e.pointerId!==ptr.id)return;var tap=ptr.moved<8&&Date.now()-ptr.t<450;ptr=null;dragging=false;if(tap)flipCard()}' +
     'stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",function(){ptr=null;dragging=false});' +
-    'window.addEventListener("keydown",function(e){var s=e.shiftKey?10:4;if(e.key==="ArrowLeft")ty=clamp(ty-s,-48,48);else if(e.key==="ArrowRight")ty=clamp(ty+s,-48,48);else if(e.key==="ArrowUp")tx=clamp(tx+s,-32,32);else if(e.key==="ArrowDown")tx=clamp(tx-s,-32,32);else if(e.key==="Enter"||e.key===" ")flipY+=180;else return;e.preventDefault()});' +
+    'window.addEventListener("keydown",function(e){if(e.key==="s"||e.key==="S"){triggerShake(true);return}var s=e.shiftKey?10:4;if(e.key==="ArrowLeft")ty=clamp(ty-s,-48,48);else if(e.key==="ArrowRight")ty=clamp(ty+s,-48,48);else if(e.key==="ArrowUp")tx=clamp(tx+s,-32,32);else if(e.key==="ArrowDown")tx=clamp(tx-s,-32,32);else if(e.key==="Enter"||e.key===" ")flipCard();else return;setTilt(ty/42);e.preventDefault()});' +
     'function render(){var ease=dragging?.35:.085;ry+=(ty+flipY-ry)*ease;rx+=(tx-rx)*ease;' +
-    'card.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";' +
+    'if(flash>0)flash=Math.max(0,flash*0.94-0.004);' +
+    'card.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) scale("+(1+flash*0.05).toFixed(3)+")";' +
     'var faceY=((ry%360)+360)%360,facing=Math.cos(faceY*Math.PI/180),px=Math.sin(faceY*Math.PI/180)*(facing>=0?1:-1),py=clamp(rx/32,-1,1);' +
     'front.style.visibility=facing<0?"hidden":"visible";back.style.visibility=facing<0?"visible":"hidden";' +
     'var tilt=clamp(Math.abs(px)+Math.abs(py)*.6,0,1.3),d=parseFloat(depthEl.value),g=parseFloat(glowEl.value);' +
     'var mt;' +
-    'if(person){bg.style.transform="translate("+(-px*9)+"px,"+(py*6)+"px)";' +
-    'mt="translate("+(px*(11+d*6))+"px,"+(-py*(7+d*3.5))+"px) scale("+(1.045+d*.012)+")";person.style.transform=mt}' +
+    'if(person){bg.style.transform="translate("+(-px*10)+"px,"+(py*6)+"px)";' +
+    'mt="translate("+(px*(14+d*7))+"px,"+(-py*(7+d*3.5))+"px) scale("+(1.045+d*.012)+")";person.style.transform=mt}' +
     'else{bg.style.transform="translate("+(-px*16)+"px,"+(py*11)+"px)";' +
     'mt="translate("+(px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";main.style.transform=mt}' +
     'if(contour){contour.style.transform=mt;contour.style.opacity=clamp(g*.9,0,1);contour.firstChild.style.filter="blur(1.1px) brightness("+(1+g*.9)+") drop-shadow(0 0 "+(g*7)+"px rgba(110,220,255,.85))"}' +
     'if(mainBack){bgBack.style.transform="translate("+(px*16)+"px,"+(py*11)+"px)";var bt="translate("+(-px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";mainBack.style.transform=bt;if(contourBack){contourBack.style.transform=bt;contourBack.style.opacity=clamp(g*.9,0,1);contourBack.firstChild.style.filter="blur(1.1px) brightness("+(1+g*.9)+") drop-shadow(0 0 "+(g*7)+"px rgba(110,220,255,.85))"}}' +
     'var ff=document.getElementById("foilF"),fb=document.getElementById("foilB");' +
-    'ff.style.backgroundPosition=(50+px*75)+"% "+(50-py*55)+"%";ff.style.opacity=.16+tilt*.42;' +
-    'fb.style.backgroundPosition=(50-px*75)+"% "+(50-py*55)+"%";fb.style.opacity=.14+tilt*.4;' +
+    'ff.style.backgroundPosition=(50+px*75)+"% "+(50-py*55)+"%";ff.style.opacity=Math.min(1,.16+tilt*.42+flash*.55);' +
+    'fb.style.backgroundPosition=(50-px*75)+"% "+(50-py*55)+"%";fb.style.opacity=Math.min(1,.14+tilt*.4+flash*.55);' +
     'document.getElementById("sparkF").style.backgroundPosition=(px*-22)+"px "+(py*16)+"px";document.getElementById("sparkB").style.backgroundPosition=(px*22)+"px "+(py*16)+"px";' +
     'front.style.setProperty("--gx",(50+px*46)+"%");front.style.setProperty("--gy",(50-py*40)+"%");' +
     'back.style.setProperty("--gx",(50-px*46)+"%");back.style.setProperty("--gy",(50-py*40)+"%");' +
