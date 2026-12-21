@@ -369,7 +369,7 @@
             </span>
             <span class="dz-sub">點擊選擇，或者拖放相片入呢格</span>
           </button>
-          <input type="file" id="fileInputFront" accept="image/*" hidden />
+          <input type="file" id="fileInputFront" accept="image/*" multiple hidden />
           <div class="slot-actions">
             <span class="file-name" id="fileNameFront">內置範例圖</span>
             <button class="link-btn" id="removeFront" type="button" hidden>移除</button>
@@ -387,14 +387,14 @@
             </span>
             <span class="dz-sub">點擊選擇，或者拖放相片入呢格</span>
           </button>
-          <input type="file" id="fileInputBack" accept="image/*" hidden />
+          <input type="file" id="fileInputBack" accept="image/*" multiple hidden />
           <div class="slot-actions">
             <span class="file-name" id="fileNameBack">未上載背面相</span>
             <button class="link-btn" id="removeBack" type="button" hidden>移除</button>
           </div>
         </div>
       </div>
-      <p class="upload-note">可以一次拖放兩張相入頁面，第一張會做正面、第二張做背面；亦可以貼上（Ctrl / ⌘ + V）。再點擊上載格就可以更換相片。所有相片只會喺你部裝置處理，唔會上傳去任何伺服器。</p>
+      <p class="upload-note">可以一次過揀或者拖放兩張相入頁面，第一張會做正面、第二張做背面；亦可以貼上（Ctrl / ⌘ + V）。上載邊一面，卡片就會自動翻去嗰一面俾你預覽。再點擊上載格就可以更換相片。所有相片只會喺你部裝置處理，唔會上傳去任何伺服器。</p>
     </div>
 
     <div class="group">
@@ -483,6 +483,7 @@
   var imgBgBack = document.getElementById("imgBgBack");
   var imgMainBack = document.getElementById("imgMainBack");
   var contourCanvasBack = document.getElementById("contourCanvasBack");
+  var backArt = document.getElementById("backArt");
   var depthInput = document.getElementById("depth");
   var glowInput = document.getElementById("glow");
   var depthVal = document.getElementById("depthVal");
@@ -575,7 +576,17 @@
     catch(e){ store(null); }
   }
 
-  function setFrontImage(src, name, isSample){
+  /* flip the card to the side that was just uploaded, so the new photo
+     is immediately visible instead of staying hidden on the far face */
+  function showSide(side){
+    state.targetX = 6;
+    state.targetY = -12;
+    if (side === "back" && !state.flipped) flip();
+    if (side === "front" && state.flipped) flip();
+  }
+
+  function setFrontImage(src, name, isSample, opts){
+    opts = opts || {};
     var img = new Image();
     img.onload = function(){
       imgBg.src = src; imgMain.src = src;
@@ -589,18 +600,27 @@
       slots.front.stateEl.textContent = isSample ? "範例圖" : "已上載";
       slots.front.removeBtn.hidden = isSample;
       buildContour(img, contourCanvas, function(d){ state.contourDataUrl = d; });
+      if (opts.reveal) showSide("front");
+      if (opts.toast) toast(opts.toast);
     };
-    img.onerror = function(){ toast("呢張正面相片讀取唔到，請試另一張。"); };
+    img.onerror = function(){ toast(opts.failToast || "呢張正面相片讀取唔到，請試另一張。"); };
     img.src = src;
   }
 
-  function setBackImage(src, name){
+  function setBackImage(src, name, opts){
+    opts = opts || {};
     var img = new Image();
     img.onload = function(){
       imgBgBack.src = src; imgMainBack.src = src;
       state.backDataUrl = src;
       state.backName = name;
       faceBack.classList.add("has-image");
+      /* inline display as well as the class, so the photo layers can
+         never stay hidden behind the designed card back */
+      layerBgBack.style.display = "block";
+      layerMainBack.style.display = "block";
+      layerContourBack.style.display = "block";
+      backArt.style.display = "none";
       slots.back.thumb.src = src;
       slots.back.root.classList.add("filled");
       slots.back.nameEl.textContent = name;
@@ -608,14 +628,20 @@
       slots.back.stateEl.textContent = "已上載";
       slots.back.removeBtn.hidden = false;
       buildContour(img, contourCanvasBack, function(d){ state.backContourDataUrl = d; });
+      if (opts.reveal) showSide("back");
+      if (opts.toast) toast(opts.toast);
     };
-    img.onerror = function(){ toast("呢張背面相片讀取唔到，請試另一張。"); };
+    img.onerror = function(){ toast(opts.failToast || "呢張背面相片讀取唔到，請試另一張。"); };
     img.src = src;
   }
 
   function clearBackImage(announce){
     state.backDataUrl = null; state.backName = null; state.backContourDataUrl = null;
     faceBack.classList.remove("has-image");
+    layerBgBack.style.display = "";
+    layerMainBack.style.display = "";
+    layerContourBack.style.display = "";
+    backArt.style.display = "";
     imgBgBack.removeAttribute("src"); imgMainBack.removeAttribute("src");
     slots.back.thumb.removeAttribute("src");
     slots.back.root.classList.remove("filled");
@@ -626,23 +652,59 @@
     if (announce) toast("已移除背面相，回復設計卡背。");
   }
 
-  function handleFile(file, side){
+  /* Phone photos can be 24-48MP: decoding several full-size copies
+     (background + main + thumbnail, both faces) can blank a face on
+     mobile browsers and makes the exported file huge. Downscale
+     anything larger than the card can ever show; fall back to the
+     original on any failure. */
+  var MAX_EDGE = 1600;
+  function prepareSrc(src, file, done){
+    if (file && file.type === "image/gif"){ done(src); return; }
+    var img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h || Math.max(w, h) <= MAX_EDGE){ done(src); return; }
+      try {
+        var scale = MAX_EDGE / Math.max(w, h);
+        var c = document.createElement("canvas");
+        c.width = Math.round(w * scale);
+        c.height = Math.round(h * scale);
+        var ctx = c.getContext("2d");
+        var keepPng = !!(file && file.type === "image/png");
+        if (!keepPng){ ctx.fillStyle = "#0b1026"; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        done(c.toDataURL(keepPng ? "image/png" : "image/jpeg", 0.9));
+      } catch(e){ done(src); }
+    };
+    img.onerror = function(){ done(src); };
+    img.src = src;
+  }
+
+  function handleFile(file, side, opts){
+    opts = opts || {};
     if (!file) return;
     if (file.type && file.type.indexOf("image/") !== 0){
       toast("請選擇圖片檔案（JPG、PNG、WebP 等）。");
       return;
     }
+    var isHeic = /heic|heif/i.test(file.type || "") || /\.(heic|heif)$/i.test(file.name || "");
+    var msg = opts.quiet ? null : (opts.toast || (side === "back"
+      ? "背面相已上載，卡片已自動翻去背面俾你預覽。"
+      : "正面相已上載，卡片已翻去正面俾你預覽，拖動試吓個全息效果。"));
     var reader = new FileReader();
     reader.onload = function(){
-      var src = String(reader.result);
-      var name = file.name || "已貼上嘅圖片";
-      if (side === "back"){
-        setBackImage(src, name);
-        toast("背面相已上載，點擊卡片翻面就睇到。");
-      } else {
-        setFrontImage(src, name, false);
-        toast("正面相已上載，拖動卡片試吓個全息效果。");
-      }
+      prepareSrc(String(reader.result), file, function(src){
+        var o = {
+          reveal: !!opts.reveal,
+          toast: msg,
+          failToast: isHeic
+            ? "呢張相係 HEIC 格式，呢個瀏覽器顯示唔到。請先轉做 JPG 再上載，或者用 Safari 開呢頁。"
+            : null
+        };
+        var name = file.name || "已貼上嘅圖片";
+        if (side === "back") setBackImage(src, name, o);
+        else setFrontImage(src, name, false, o);
+      });
     };
     reader.onerror = function(){ toast("讀取檔案失敗，請再試一次。"); };
     reader.readAsDataURL(file);
@@ -654,26 +716,45 @@
     if (!state.backDataUrl) return "back";
     return state.flipped ? "back" : "front";
   }
-  function handleFiles(files){
+  function imageFiles(files){
     var imgs = [];
+    if (!files) return imgs;
     for (var i=0;i<files.length;i++){
-      if (!files[i].type || files[i].type.indexOf("image/") === 0) imgs.push(files[i]);
+      if (files[i] && (!files[i].type || files[i].type.indexOf("image/") === 0)) imgs.push(files[i]);
     }
+    return imgs;
+  }
+  /* two photos at once: first to firstSide, second to the other side,
+     then reveal the back so the back upload is confirmed on the card */
+  function handlePair(files, firstSide){
+    var other = firstSide === "front" ? "back" : "front";
+    var pairToast = "正、背面相已上載，卡片已自動翻去背面俾你預覽，點擊卡片可以翻去正面。" +
+      (files.length > 2 ? "只會用頭兩張相。" : "");
+    handleFile(files[0], firstSide, {
+      quiet: firstSide !== "back", reveal: firstSide === "back", toast: pairToast
+    });
+    handleFile(files[1], other, {
+      quiet: other !== "back", reveal: other === "back", toast: pairToast
+    });
+  }
+  function handleFiles(files){
+    var imgs = imageFiles(files);
     if (!imgs.length){ toast("請選擇圖片檔案（JPG、PNG、WebP 等）。"); return; }
-    if (imgs.length >= 2){
-      handleFile(imgs[0], "front");
-      handleFile(imgs[1], "back");
-      if (imgs.length > 2) toast("只會用頭兩張相：第一張正面、第二張背面。");
-    } else {
-      handleFile(imgs[0], looseSide());
-    }
+    if (imgs.length >= 2) handlePair(imgs, "front");
+    else handleFile(imgs[0], looseSide(), { reveal: true });
   }
 
+  function handleSlotFiles(files, side){
+    var imgs = imageFiles(files);
+    if (!imgs.length){ toast("請選擇圖片檔案（JPG、PNG、WebP 等）。"); return; }
+    if (imgs.length >= 2) handlePair(imgs, side);
+    else handleFile(imgs[0], side, { reveal: true });
+  }
   ["front","back"].forEach(function(side){
     var slot = slots[side];
     slot.zone.addEventListener("click", function(){ slot.input.click(); });
     slot.input.addEventListener("change", function(){
-      if (slot.input.files && slot.input.files[0]) handleFile(slot.input.files[0], side);
+      if (slot.input.files && slot.input.files.length) handleSlotFiles(slot.input.files, side);
       slot.input.value = "";
     });
     slot.zone.addEventListener("dragover", function(e){
@@ -687,12 +768,13 @@
       e.preventDefault(); e.stopPropagation();
       slot.zone.classList.remove("drag-over");
       dragDepth = 0; overlay.classList.remove("show");
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f, side);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+        handleSlotFiles(e.dataTransfer.files, side);
+      }
     });
   });
   slots.front.removeBtn.addEventListener("click", function(){
-    setFrontImage(SAMPLE_SRC, null, true);
+    setFrontImage(SAMPLE_SRC, null, true, { reveal: true });
     toast("已移除正面相，回復內置範例圖。");
   });
   slots.back.removeBtn.addEventListener("click", function(){ clearBackImage(true); });
@@ -809,7 +891,8 @@
   /* ---------- pointer interaction ---------- */
   var pointer = null;
   stage.addEventListener("pointerdown", function(e){
-    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, t: Date.now() };
+    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY,
+                sx: e.clientX, sy: e.clientY, t: Date.now() };
     state.dragging = true;
     if (state.sway){ state.sway = false; swayBtn.setAttribute("aria-pressed","false"); }
     stage.setPointerCapture(e.pointerId);
@@ -817,14 +900,16 @@
   stage.addEventListener("pointermove", function(e){
     if (!pointer || e.pointerId !== pointer.id) return;
     var dx = e.clientX - pointer.x, dy = e.clientY - pointer.y;
-    pointer.moved += Math.abs(dx) + Math.abs(dy);
     pointer.x = e.clientX; pointer.y = e.clientY;
     state.targetY = clamp(state.targetY + dx * 0.32, -48, 48);
     state.targetX = clamp(state.targetX - dy * 0.28, -32, 32);
   });
   function endPointer(e){
     if (!pointer || e.pointerId !== pointer.id) return;
-    var wasTap = pointer.moved < 8 && (Date.now() - pointer.t) < 450;
+    /* a tap is a finger that stayed near where it landed; accumulated
+       touch-move jitter must not cancel the flip */
+    var dist = Math.hypot(e.clientX - pointer.sx, e.clientY - pointer.sy);
+    var wasTap = dist < 14 && (Date.now() - pointer.t) < 600;
     pointer = null; state.dragging = false;
     if (wasTap) flip();
   }
@@ -877,6 +962,17 @@
     var px = Math.sin(faceY * Math.PI / 180) * (facing >= 0 ? 1 : -1);
     var py = clamp(state.rotX / 32, -1, 1);
     var tilt = clamp(Math.abs(px) + Math.abs(py) * 0.6, 0, 1.3);
+
+    /* Show exactly one face, decided by the rotation itself. Relying on
+       backface-visibility alone lets some mobile browsers keep painting
+       the far face (mirrored) over the near one, hiding the back photo. */
+    var showBack = facing < 0;
+    if (showBack !== state._showBack){
+      state._showBack = showBack;
+      faceFront.style.visibility = showBack ? "hidden" : "visible";
+      faceBack.style.visibility = showBack ? "visible" : "hidden";
+      faceBack.setAttribute("aria-hidden", showBack ? "false" : "true");
+    }
 
     /* parallax layers */
     var d = state.depth;
@@ -1024,6 +1120,7 @@
     'function render(){var ease=dragging?.35:.085;ry+=(ty+flipY-ry)*ease;rx+=(tx-rx)*ease;' +
     'card.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";' +
     'var faceY=((ry%360)+360)%360,facing=Math.cos(faceY*Math.PI/180),px=Math.sin(faceY*Math.PI/180)*(facing>=0?1:-1),py=clamp(rx/32,-1,1);' +
+    'front.style.visibility=facing<0?"hidden":"visible";back.style.visibility=facing<0?"visible":"hidden";' +
     'var tilt=clamp(Math.abs(px)+Math.abs(py)*.6,0,1.3),d=parseFloat(depthEl.value),g=parseFloat(glowEl.value);' +
     'bg.style.transform="translate("+(-px*16)+"px,"+(py*11)+"px)";' +
     'var mt="translate("+(px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";main.style.transform=mt;' +
