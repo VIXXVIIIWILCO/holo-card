@@ -94,6 +94,18 @@
   .card[data-fit="contain"] .layer-main img{ object-fit:contain; }
   .layer-contour{ mix-blend-mode:screen; will-change:transform,opacity; }
   .layer-contour canvas{ width:100%; height:100%; display:block; }
+  /* front 3D split: background layer + cut-out person layer */
+  .layer-person{ display:none; will-change:transform; }
+  .layer-person img{
+    object-fit:cover;
+    filter:drop-shadow(-7px 12px 16px rgba(0,0,0,.5));
+  }
+  .card[data-fit="contain"] .layer-person img{ object-fit:contain; }
+  .face.front.layered .layer-main{ display:none; }
+  .face.front.layered .layer-person{ display:block; }
+  .face.front.layered .layer-bg img{
+    object-fit:cover; filter:brightness(.94) saturate(1.06); transform:scale(1.07);
+  }
   .foil{
     position:absolute; inset:-40%; pointer-events:none; mix-blend-mode:color-dodge;
     background:linear-gradient(115deg,
@@ -204,6 +216,37 @@
   .slot-actions{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-height:36px; }
   .slot-actions .file-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .upload-note{ color:var(--faint); font-size:12.5px; line-height:1.65; margin:10px 2px 0; }
+
+  /* front background / person split box */
+  .layer-box{
+    margin-top:16px; border:1px solid rgba(94,231,255,.28); border-radius:18px;
+    background:linear-gradient(160deg, rgba(94,231,255,.07), rgba(167,139,250,.06));
+    padding:16px;
+  }
+  .layer-box-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .layer-box-title{ font-weight:700; font-size:16.5px; letter-spacing:.04em; }
+  .layer-box-title .en{ color:var(--faint); font-size:11px; letter-spacing:.14em; margin-left:7px; font-weight:500; }
+  .layer-box.on .slot-state{ color:#dff7ff; border-color:rgba(94,231,255,.55); background:rgba(94,231,255,.14); }
+  .layer-box-sub{ color:var(--muted); font-size:13.5px; line-height:1.7; margin:8px 0 12px; }
+  .btn.layer-auto{
+    width:100%; border:none; font-size:15.5px; font-weight:700; padding:14px 16px; color:#0a0f28;
+    background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+    box-shadow:0 10px 28px rgba(124,93,250,.35);
+  }
+  .btn.layer-auto:hover{ filter:brightness(1.08); background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)); }
+  .btn.layer-auto:disabled{ opacity:.55; cursor:wait; }
+  .layer-status{ color:var(--faint); font-size:12.5px; line-height:1.65; margin:10px 2px 14px; }
+  .layer-status.ok{ color:#9be8c3; }
+  .layer-status.err{ color:#ffb3c8; }
+  .layer-grid .slot-thumb{ aspect-ratio:63/40; }
+  .layer-grid .slot-head{ flex-wrap:wrap; }
+  .layer-grid .slot-label{ font-size:15px; white-space:nowrap; }
+  .slot-thumb.checker{
+    background:
+      conic-gradient(rgba(255,255,255,.14) 25%, transparent 0 50%, rgba(255,255,255,.14) 0 75%, transparent 0)
+      0 0/20px 20px, #141b3d;
+  }
+  .slot-thumb.checker img{ object-fit:contain; }
 
   /* back face: photo layers only when a back image is set */
   .face.back .layer{ display:none; }
@@ -351,6 +394,7 @@
         <div class="face front" id="faceFront">
           <div class="layer layer-bg" id="layerBg"><img id="imgBg" alt="" draggable="false" /></div>
           <div class="layer layer-main" id="layerMain"><img id="imgMain" alt="全息卡圖片" draggable="false" /></div>
+          <div class="layer layer-person" id="layerPerson"><img id="imgPerson" alt="正面人物層" draggable="false" /></div>
           <div class="layer layer-contour" id="layerContour"><canvas id="contourCanvas" width="420" height="587"></canvas></div>
           <div class="foil" aria-hidden="true"></div>
           <div class="sparkle" aria-hidden="true"></div>
@@ -394,10 +438,10 @@
 
   <section class="panel" aria-label="製作全息卡">
     <h1>將圖片變成<br /><span class="grad">互動全息卡</span></h1>
-    <p class="lede">同時上載正面同背面兩張相，即刻套用彩虹箔面、視差層次同輪廓發光效果，點擊卡片就可以翻面。Mac、Windows、手機開瀏覽器就用到，唔使安裝。</p>
+    <p class="lede">同時上載正面同背面兩張相，即刻套用彩虹箔面、視差層次同輪廓發光效果，點擊卡片就可以翻面。正面仲可以拆成<b>背景＋人物</b>兩層，搖擺嗰陣人物浮喺背景前面，有真 3D 效果。Mac、Windows、手機開瀏覽器就用到，唔使安裝。</p>
 
     <div class="group">
-      <p class="group-label">1 · 上載正面同背面相片</p>
+      <p class="group-label">1 · 上載正面、背面同 3D 分層</p>
       <div class="upload-grid">
         <div class="slot" id="slotFront">
           <button class="dropzone" id="dropzoneFront" type="button" aria-label="上載正面相片">
@@ -437,6 +481,57 @@
         </div>
       </div>
       <p class="upload-note">可以一次過揀或者拖放兩張相入頁面，第一張會做正面、第二張做背面；亦可以貼上（Ctrl / ⌘ + V）。上載邊一面，卡片就會自動翻去嗰一面俾你預覽。再點擊上載格就可以更換相片。所有相片只會喺你部裝置處理，唔會上傳去任何伺服器。</p>
+
+      <div class="layer-box" id="layerBox">
+        <div class="layer-box-head">
+          <span class="layer-box-title">正面 3D 分層<span class="en">BACKGROUND + PERSON</span></span>
+          <span class="slot-state" id="layerState">未啟用</span>
+        </div>
+        <p class="layer-box-sub">將正面拆成<b>背景</b>同<b>人物</b>兩層：搖擺、拖動或者傾斜手機嗰陣，人物會郁得勁啲、浮喺背景前面，背景就反方向輕輕郁，形成 3D 視差。分開幾多由下面嘅「深度」滑桿控制。背面相維持原樣，唔受影響。</p>
+        <button class="btn layer-auto" id="autoSplitBtn" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+          自動拆分正面相（AI 去背）
+        </button>
+        <p class="layer-status" id="layerStatus" role="status" aria-live="polite">撳上面個掣，AI 會喺你部裝置入面自動將正面相嘅人物剪出嚟，背景會柔焦做底層。第一次用要下載 AI 模型（約幾 MB），可能要等一陣；相片唔會上傳去任何伺服器。如果自動拆分唔成功，可以喺下面手動上載背景圖同去背人物 PNG，一樣做到。</p>
+        <div class="upload-grid layer-grid">
+          <div class="slot" id="slotFrontBg">
+            <button class="dropzone" id="dropzoneFrontBg" type="button" aria-label="上載正面背景圖">
+              <span class="slot-head">
+                <span class="slot-label">正面背景<span class="en">BG</span></span>
+                <span class="slot-state" id="stateFrontBg">未上載</span>
+              </span>
+              <span class="slot-thumb">
+                <img id="thumbFrontBg" alt="正面背景圖預覽" />
+                <span class="thumb-empty">未上載<br />背景圖</span>
+              </span>
+              <span class="dz-sub">點擊選擇，或者拖放背景圖入呢格</span>
+            </button>
+            <input type="file" id="fileInputFrontBg" accept="image/*" hidden />
+            <div class="slot-actions">
+              <span class="file-name" id="fileNameFrontBg">未上載背景圖</span>
+              <button class="link-btn" id="removeFrontBg" type="button" hidden>移除</button>
+            </div>
+          </div>
+          <div class="slot" id="slotFrontPerson">
+            <button class="dropzone" id="dropzoneFrontPerson" type="button" aria-label="上載正面人物去背圖">
+              <span class="slot-head">
+                <span class="slot-label">正面人物<span class="en">PERSON</span></span>
+                <span class="slot-state" id="stateFrontPerson">未上載</span>
+              </span>
+              <span class="slot-thumb checker">
+                <img id="thumbFrontPerson" alt="正面人物去背圖預覽" />
+                <span class="thumb-empty">未上載<br />去背人物 PNG</span>
+              </span>
+              <span class="dz-sub">點擊選擇去背 PNG（透明底），或者拖放入呢格</span>
+            </button>
+            <input type="file" id="fileInputFrontPerson" accept="image/*" hidden />
+            <div class="slot-actions">
+              <span class="file-name" id="fileNameFrontPerson">未上載人物圖</span>
+              <button class="link-btn" id="removeFrontPerson" type="button" hidden>移除</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="group">
@@ -447,7 +542,7 @@
           <span class="slider-val" id="depthVal">0.00</span>
         </div>
         <input type="range" id="depth" min="-3" max="3" step="0.01" value="0" />
-        <div class="slider-scale"><span>−3 向內凹</span><span>+3 向外凸</span></div>
+        <div class="slider-scale"><span>−3 向內凹</span><span>控制人物同背景分開幾多</span><span>+3 人物最浮</span></div>
       </div>
       <div class="slider-row">
         <div class="slider-head">
@@ -513,7 +608,7 @@
           <button class="btn wa-btn" id="waDownloadBtn" type="button" style="flex:1 1 110px">下載檔案</button>
         </div>
       </div>
-      <p class="export-note">WhatsApp 唔可以直接收互動 HTML 做貼圖，所以呢度會自動將張卡轉成 <b>512×512 循環動畫</b>：正面搖擺閃光，有背面相就會自動翻去背面再翻返嚟，透明背景，當貼圖咁 send 就得，唔使公開任何網址。影片版會用 MP4（裝置支援嘅話），喺 WhatsApp 入面可以當 GIF 咁播放。如果部裝置唔支援直接分享，就會自動下載，你去 WhatsApp 對話撳「+」揀相片／檔案傳送都得。</p>
+      <p class="export-note">WhatsApp 唔可以直接收互動 HTML 做貼圖，所以呢度會自動將張卡轉成 <b>512×512 循環動畫</b>：正面搖擺閃光（啟用咗 3D 分層嘅話，人物同背景會分開郁，有視差效果），有背面相就會自動翻去背面再翻返嚟，透明背景，當貼圖咁 send 就得，唔使公開任何網址。影片版會用 MP4（裝置支援嘅話），喺 WhatsApp 入面可以當 GIF 咁播放。如果部裝置唔支援直接分享，就會自動下載，你去 WhatsApp 對話撳「+」揀相片／檔案傳送都得。</p>
     </div>
 
     <div class="group" style="margin-bottom:0">
@@ -528,7 +623,7 @@
           匯出 HTML 成品（下載）
         </button>
       </div>
-      <p class="export-note">撳「分享」會開啟系統分享選單，喺 iPhone、iPad 同 Mac 可以揀 <b>AirDrop</b> 直接傳俾身邊嘅人；如果裝置唔支援直接分享檔案，就會自動改為下載。成品係一個獨立 HTML 檔案，正面同背面相片連效果全部包喺入面，離線開到，喺任何裝置嘅瀏覽器都玩到拖動旋轉同翻面。</p>
+      <p class="export-note">撳「分享」會開啟系統分享選單，喺 iPhone、iPad 同 Mac 可以揀 <b>AirDrop</b> 直接傳俾身邊嘅人；如果裝置唔支援直接分享檔案，就會自動改為下載。成品係一個獨立 HTML 檔案，正面（包括背景／人物 3D 分層）、背面相片連效果全部包喺入面，離線開到，喺任何裝置嘅瀏覽器都玩到拖動旋轉、翻面同人物視差。</p>
     </div>
   </section>
 </main>
@@ -545,9 +640,11 @@
   var faceFront = document.getElementById("faceFront");
   var layerBg = document.getElementById("layerBg");
   var layerMain = document.getElementById("layerMain");
+  var layerPerson = document.getElementById("layerPerson");
   var layerContour = document.getElementById("layerContour");
   var imgBg = document.getElementById("imgBg");
   var imgMain = document.getElementById("imgMain");
+  var imgPerson = document.getElementById("imgPerson");
   var contourCanvas = document.getElementById("contourCanvas");
   var faceBack = document.getElementById("faceBack");
   var layerBgBack = document.getElementById("layerBgBack");
@@ -583,6 +680,30 @@
       label: "背面"
     }
   };
+  var layerSlots = {
+    bg: {
+      root: document.getElementById("slotFrontBg"),
+      zone: document.getElementById("dropzoneFrontBg"),
+      input: document.getElementById("fileInputFrontBg"),
+      thumb: document.getElementById("thumbFrontBg"),
+      nameEl: document.getElementById("fileNameFrontBg"),
+      stateEl: document.getElementById("stateFrontBg"),
+      removeBtn: document.getElementById("removeFrontBg")
+    },
+    person: {
+      root: document.getElementById("slotFrontPerson"),
+      zone: document.getElementById("dropzoneFrontPerson"),
+      input: document.getElementById("fileInputFrontPerson"),
+      thumb: document.getElementById("thumbFrontPerson"),
+      nameEl: document.getElementById("fileNameFrontPerson"),
+      stateEl: document.getElementById("stateFrontPerson"),
+      removeBtn: document.getElementById("removeFrontPerson")
+    }
+  };
+  var layerBox = document.getElementById("layerBox");
+  var layerState = document.getElementById("layerState");
+  var layerStatus = document.getElementById("layerStatus");
+  var autoSplitBtn = document.getElementById("autoSplitBtn");
   var toastEl = document.getElementById("toast");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -593,7 +714,11 @@
     sway: !reduceMotion, dragging: false,
     imgDataUrl: null, imgName: null, isSample: true,
     contourDataUrl: null,
-    backDataUrl: null, backName: null, backContourDataUrl: null
+    backDataUrl: null, backName: null, backContourDataUrl: null,
+    /* front 3D split layers */
+    frontBgDataUrl: null, frontBgName: null,
+    frontPersonDataUrl: null, frontPersonName: null,
+    layered: false, autoSplitting: false
   };
   var swayBtn = document.getElementById("swayBtn");
   swayBtn.setAttribute("aria-pressed", state.sway ? "true" : "false");
@@ -662,6 +787,8 @@
     opts = opts || {};
     var img = new Image();
     img.onload = function(){
+      /* layers cut from the previous front photo no longer match */
+      if (!opts.keepLayers) clearLayers();
       imgBg.src = src; imgMain.src = src;
       state.isSample = isSample;
       state.imgName = name;
@@ -723,6 +850,134 @@
     slots.back.stateEl.textContent = "設計卡背";
     slots.back.removeBtn.hidden = true;
     if (announce) toast("已移除背面相，回復設計卡背。");
+  }
+
+  /* ---------- front background / person 3D split ---------- */
+  function layerSay(msg, kind){
+    layerStatus.textContent = msg;
+    layerStatus.className = "layer-status" + (kind ? " " + kind : "");
+  }
+  function updateLayered(announce){
+    var was = state.layered;
+    state.layered = !!(state.frontBgDataUrl && state.frontPersonDataUrl);
+    faceFront.classList.toggle("layered", state.layered);
+    layerBox.classList.toggle("on", state.layered);
+    if (state.layered){
+      layerState.textContent = "3D 分層已啟用";
+      /* make the separation obvious the first time it switches on */
+      if (!was && Math.abs(state.depth) < 0.05){
+        state.depth = 1.2;
+        depthInput.value = "1.2";
+        depthVal.textContent = fmtDepth(state.depth);
+        syncSlider(depthInput);
+      }
+      if (imgPerson.complete && imgPerson.naturalWidth)
+        buildContour(imgPerson, contourCanvas, function(d){ state.contourDataUrl = d; });
+      if (announce){
+        layerSay("3D 分層已啟用！拖動或者搖擺張卡，人物會浮喺背景前面郁。用「深度」滑桿可以調校分開幾多。", "ok");
+        toast("正面 3D 分層已啟用，拖動張卡睇吓人物同背景分開郁！");
+      }
+    } else {
+      if (state.frontBgDataUrl && !state.frontPersonDataUrl)
+        layerState.textContent = "只差人物圖";
+      else if (!state.frontBgDataUrl && state.frontPersonDataUrl)
+        layerState.textContent = "只差背景圖";
+      else
+        layerState.textContent = "未啟用";
+      if (was && imgMain.complete && imgMain.naturalWidth)
+        buildContour(imgMain, contourCanvas, function(d){ state.contourDataUrl = d; });
+      if (announce && (state.frontBgDataUrl || state.frontPersonDataUrl)){
+        layerSay(state.frontBgDataUrl
+          ? "背景圖已上載，仲差一張「正面人物」去背 PNG，齊兩張就會啟用 3D 分層。"
+          : "人物圖已上載，仲差一張「正面背景」圖，齊兩張就會啟用 3D 分層。");
+      }
+    }
+  }
+  function setFrontBg(src, name, opts){
+    opts = opts || {};
+    var img = new Image();
+    img.onload = function(){
+      imgBg.src = src;
+      state.frontBgDataUrl = src; state.frontBgName = name;
+      layerSlots.bg.thumb.src = src;
+      layerSlots.bg.root.classList.add("filled");
+      layerSlots.bg.nameEl.textContent = name;
+      layerSlots.bg.nameEl.title = name;
+      layerSlots.bg.stateEl.textContent = "已上載";
+      layerSlots.bg.removeBtn.hidden = false;
+      updateLayered(!opts.quiet);
+      if (opts.reveal) showSide("front");
+    };
+    img.onerror = function(){ toast("呢張背景圖讀取唔到，請試另一張。"); };
+    img.src = src;
+  }
+  function setFrontPerson(src, name, opts){
+    opts = opts || {};
+    var img = new Image();
+    img.onload = function(){
+      imgPerson.src = src;
+      state.frontPersonDataUrl = src; state.frontPersonName = name;
+      layerSlots.person.thumb.src = src;
+      layerSlots.person.root.classList.add("filled");
+      layerSlots.person.nameEl.textContent = name;
+      layerSlots.person.nameEl.title = name;
+      layerSlots.person.stateEl.textContent = "已上載";
+      layerSlots.person.removeBtn.hidden = false;
+      updateLayered(!opts.quiet);
+      if (opts.reveal) showSide("front");
+      /* warn when the "cut-out" has no transparency at all */
+      if (!opts.skipAlphaCheck){
+        try {
+          var c = document.createElement("canvas"); c.width = 48; c.height = 48;
+          var cx = c.getContext("2d", { willReadFrequently: true });
+          cx.drawImage(img, 0, 0, 48, 48);
+          var px = cx.getImageData(0, 0, 48, 48).data, clear = 0;
+          for (var i = 3; i < px.length; i += 4) if (px[i] < 200) clear++;
+          if (clear / (48 * 48) < 0.02){
+            layerSay("提提你：呢張人物圖好似冇透明底，會遮住成個背景。建議用去背 PNG（透明底），或者撳上面「自動拆分」俾 AI 幫你剪。", "err");
+          }
+        } catch(e){}
+      }
+    };
+    img.onerror = function(){ toast("呢張人物圖讀取唔到，請試另一張。"); };
+    img.src = src;
+  }
+  function clearFrontBg(announce){
+    state.frontBgDataUrl = null; state.frontBgName = null;
+    layerSlots.bg.thumb.removeAttribute("src");
+    layerSlots.bg.root.classList.remove("filled");
+    layerSlots.bg.nameEl.textContent = "未上載背景圖";
+    layerSlots.bg.nameEl.title = "";
+    layerSlots.bg.stateEl.textContent = "未上載";
+    layerSlots.bg.removeBtn.hidden = true;
+    /* background layer falls back to the blurred front photo */
+    imgBg.src = state.isSample ? SAMPLE_SRC : (state.imgDataUrl || SAMPLE_SRC);
+    updateLayered(false);
+    if (announce){
+      layerSay("已移除背景圖，3D 分層已停用，回復單層正面。");
+      toast("已移除背景圖，回復單層正面。");
+    }
+  }
+  function clearFrontPerson(announce){
+    state.frontPersonDataUrl = null; state.frontPersonName = null;
+    imgPerson.removeAttribute("src");
+    layerSlots.person.thumb.removeAttribute("src");
+    layerSlots.person.root.classList.remove("filled");
+    layerSlots.person.nameEl.textContent = "未上載人物圖";
+    layerSlots.person.nameEl.title = "";
+    layerSlots.person.stateEl.textContent = "未上載";
+    layerSlots.person.removeBtn.hidden = true;
+    updateLayered(false);
+    if (announce){
+      layerSay("已移除人物圖，3D 分層已停用，回復單層正面。");
+      toast("已移除人物圖，回復單層正面。");
+    }
+  }
+  function clearLayers(){
+    if (!state.frontBgDataUrl && !state.frontPersonDataUrl) return;
+    clearFrontBg(false);
+    clearFrontPerson(false);
+    layerSay("正面相已更換，之前嘅背景／人物分層已清除。可以再撳「自動拆分」，或者手動上載新嘅背景同人物圖。");
   }
 
   /* Phone photos can be 24-48MP: decoding several full-size copies
@@ -852,6 +1107,50 @@
   });
   slots.back.removeBtn.addEventListener("click", function(){ clearBackImage(true); });
 
+  /* manual background / person layer uploads (one file each) */
+  function handleLayerFile(file, kind){
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0){
+      toast("請選擇圖片檔案（背景圖 JPG／PNG，人物圖最好係去背 PNG）。");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      prepareSrc(String(reader.result), file, function(src){
+        var name = file.name || (kind === "bg" ? "背景圖" : "人物圖");
+        if (kind === "bg") setFrontBg(src, name, { reveal: true });
+        else setFrontPerson(src, name, { reveal: true });
+      });
+    };
+    reader.onerror = function(){ toast("讀取檔案失敗，請再試一次。"); };
+    reader.readAsDataURL(file);
+  }
+  ["bg","person"].forEach(function(kind){
+    var slot = layerSlots[kind];
+    slot.zone.addEventListener("click", function(){ slot.input.click(); });
+    slot.input.addEventListener("change", function(){
+      if (slot.input.files && slot.input.files.length) handleLayerFile(slot.input.files[0], kind);
+      slot.input.value = "";
+    });
+    slot.zone.addEventListener("dragover", function(e){
+      e.preventDefault(); e.stopPropagation();
+      slot.zone.classList.add("drag-over");
+    });
+    slot.zone.addEventListener("dragleave", function(){
+      slot.zone.classList.remove("drag-over");
+    });
+    slot.zone.addEventListener("drop", function(e){
+      e.preventDefault(); e.stopPropagation();
+      slot.zone.classList.remove("drag-over");
+      dragDepth = 0; overlay.classList.remove("show");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+        handleLayerFile(e.dataTransfer.files[0], kind);
+      }
+    });
+  });
+  layerSlots.bg.removeBtn.addEventListener("click", function(){ clearFrontBg(true); });
+  layerSlots.person.removeBtn.addEventListener("click", function(){ clearFrontPerson(true); });
+
   /* drag & drop anywhere on the page */
   var overlay = document.getElementById("dropOverlay");
   var dragDepth = 0;
@@ -879,6 +1178,125 @@
     if (files.length) handleFiles(files);
   });
 
+  /* ---------- AI auto-split (MediaPipe Selfie Segmentation, on-device) ---------- */
+  /* pinned exact version so the on-device model code cannot change under us */
+  var SEG_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/";
+  var segModel = null, segPending = null;
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error("script load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureSegmentation(){
+    if (segModel) return Promise.resolve(segModel);
+    var ready = (typeof SelfieSegmentation !== "undefined")
+      ? Promise.resolve()
+      : loadScript(SEG_CDN + "selfie_segmentation.js");
+    return ready.then(function(){
+      if (typeof SelfieSegmentation === "undefined") throw new Error("model unavailable");
+      segModel = new SelfieSegmentation({
+        locateFile: function(file){ return SEG_CDN + file; }
+      });
+      segModel.setOptions({ modelSelection: 0 });
+      segModel.onResults(function(results){
+        if (segPending){ var p = segPending; segPending = null; p.resolve(results); }
+      });
+      return segModel;
+    });
+  }
+  function segmentImage(canvas){
+    return ensureSegmentation().then(function(model){
+      return new Promise(function(resolve, reject){
+        var timer = setTimeout(function(){
+          if (segPending){ segPending = null; reject(new Error("timeout")); }
+        }, 90000);
+        segPending = {
+          resolve: function(r){ clearTimeout(timer); resolve(r); }
+        };
+        model.send({ image: canvas }).catch(function(err){
+          clearTimeout(timer); segPending = null; reject(err);
+        });
+      });
+    });
+  }
+  function autoSplit(){
+    if (state.autoSplitting) return;
+    if (!imgMain.complete || !imgMain.naturalWidth){
+      toast("正面相未載入好，請等一等再試。");
+      return;
+    }
+    state.autoSplitting = true;
+    var originalBtn = autoSplitBtn.innerHTML;
+    autoSplitBtn.disabled = true;
+    autoSplitBtn.textContent = "正在拆分…第一次要下載 AI 模型，請稍等";
+    layerSay("正在下載 AI 模型同拆分人物…第一次用可能要等十幾秒，之後會快好多。相片只喺你部裝置處理。");
+
+    /* working copy, capped so phones stay responsive */
+    var iw = imgMain.naturalWidth, ih = imgMain.naturalHeight;
+    var scale = Math.min(1, 1080 / Math.max(iw, ih));
+    var W = Math.max(2, Math.round(iw * scale)), H = Math.max(2, Math.round(ih * scale));
+    var srcCanvas = document.createElement("canvas");
+    srcCanvas.width = W; srcCanvas.height = H;
+    srcCanvas.getContext("2d").drawImage(imgMain, 0, 0, W, H);
+
+    segmentImage(srcCanvas).then(function(results){
+      var mask = results && results.segmentationMask;
+      if (!mask) throw new Error("no mask");
+      var maskCanvas = document.createElement("canvas");
+      maskCanvas.width = W; maskCanvas.height = H;
+      var mctx = maskCanvas.getContext("2d", { willReadFrequently: true });
+      mctx.drawImage(mask, 0, 0, W, H);
+      /* person coverage check: alpha is high where the person is */
+      var data = mctx.getImageData(0, 0, W, H).data;
+      var covered = 0, sampled = 0;
+      for (var i = 3; i < data.length; i += 64){ sampled++; if (data[i] > 128) covered++; }
+      var ratio = sampled ? covered / sampled : 0;
+      if (ratio < 0.02 || ratio > 0.97) throw new Error("no person");
+
+      /* person cut-out with a slightly feathered edge */
+      var personCanvas = document.createElement("canvas");
+      personCanvas.width = W; personCanvas.height = H;
+      var pctx = personCanvas.getContext("2d");
+      pctx.drawImage(srcCanvas, 0, 0);
+      pctx.globalCompositeOperation = "destination-in";
+      try { pctx.filter = "blur(1.5px)"; } catch(e){}
+      pctx.drawImage(maskCanvas, 0, 0);
+      try { pctx.filter = "none"; } catch(e){}
+
+      /* background: heavily softened original (portrait-mode depth),
+         via downscale/upscale so it blurs even without ctx.filter */
+      var tiny = document.createElement("canvas");
+      tiny.width = Math.max(2, Math.round(W / 28));
+      tiny.height = Math.max(2, Math.round(H / 28));
+      tiny.getContext("2d").drawImage(srcCanvas, 0, 0, tiny.width, tiny.height);
+      var bgCanvas = document.createElement("canvas");
+      bgCanvas.width = W; bgCanvas.height = H;
+      var bctx = bgCanvas.getContext("2d");
+      bctx.imageSmoothingEnabled = true;
+      bctx.drawImage(tiny, -W * 0.03, -H * 0.03, W * 1.06, H * 1.06);
+      bctx.fillStyle = "rgba(5,8,25,.14)";
+      bctx.fillRect(0, 0, W, H);
+
+      setFrontBg(bgCanvas.toDataURL("image/jpeg", 0.9), "AI 自動拆分背景（柔焦）", { quiet: true });
+      setFrontPerson(personCanvas.toDataURL("image/png"), "AI 自動拆分人物（去背）",
+                     { reveal: true, skipAlphaCheck: true });
+      layerSay("自動拆分成功！背景已柔焦做底層，人物剪咗出嚟浮喺前面。拖動或者搖擺張卡睇吓 3D 效果，用「深度」滑桿調校分開幾多；想換背景或者人物圖，可以喺下面兩格上載自己嘅圖。", "ok");
+    }).catch(function(err){
+      void err;
+      layerSay("自動拆分唔成功——可能係網絡載入唔到 AI 模型，或者相入面偵測唔到清楚嘅人物。唔緊要：喺下面手動上載「正面背景」同「正面人物（去背 PNG）」兩張圖，一樣做到 3D 分層；或者換一張人物清楚啲嘅正面相再試。", "err");
+      toast("自動拆分唔成功，可以手動上載背景同去背人物圖。");
+    }).then(function(){
+      state.autoSplitting = false;
+      autoSplitBtn.disabled = false;
+      autoSplitBtn.innerHTML = originalBtn;
+    });
+  }
+  autoSplitBtn.addEventListener("click", autoSplit);
+
   /* ---------- controls ---------- */
   function fmtDepth(v){ return (v > 0 ? "+" : "") + v.toFixed(2); }
   function syncSlider(input){
@@ -904,7 +1322,9 @@
     card.setAttribute("data-fit", fit);
     fitCover.setAttribute("aria-pressed", fit === "cover" ? "true" : "false");
     fitContain.setAttribute("aria-pressed", fit === "contain" ? "true" : "false");
-    if (imgMain.complete && imgMain.naturalWidth)
+    if (state.layered && imgPerson.complete && imgPerson.naturalWidth)
+      buildContour(imgPerson, contourCanvas, function(d){ state.contourDataUrl = d; });
+    else if (imgMain.complete && imgMain.naturalWidth)
       buildContour(imgMain, contourCanvas, function(d){ state.contourDataUrl = d; });
     if (state.backDataUrl && imgMainBack.complete && imgMainBack.naturalWidth)
       buildContour(imgMainBack, contourCanvasBack, function(d){ state.backContourDataUrl = d; });
@@ -1049,12 +1469,24 @@
 
     /* parallax layers */
     var d = state.depth;
-    layerBg.style.transform = "translate(" + (-px*16).toFixed(1) + "px," + (py*11).toFixed(1) + "px)";
     var mainShift = px * d * 7, mainShiftY = -py * d * 5;
     var mainScale = 1.07 + d * 0.022;
     var mainTransform = "translate(" + mainShift.toFixed(1) + "px," + mainShiftY.toFixed(1) + "px) scale(" + mainScale.toFixed(3) + ")";
-    layerMain.style.transform = mainTransform;
-    layerContour.style.transform = mainTransform;
+    if (state.layered){
+      /* true 3D split: background drifts gently against the tilt,
+         the person travels further with it and sits slightly larger,
+         so the two layers visibly separate. Depth (-3..+3) controls
+         how far apart they move. */
+      layerBg.style.transform = "translate(" + (-px*9).toFixed(1) + "px," + (py*6).toFixed(1) + "px)";
+      var personTransform = "translate(" + (px*(11 + d*6)).toFixed(1) + "px," +
+        (-py*(7 + d*3.5)).toFixed(1) + "px) scale(" + (1.045 + d*0.012).toFixed(3) + ")";
+      layerPerson.style.transform = personTransform;
+      layerContour.style.transform = personTransform;
+    } else {
+      layerBg.style.transform = "translate(" + (-px*16).toFixed(1) + "px," + (py*11).toFixed(1) + "px)";
+      layerMain.style.transform = mainTransform;
+      layerContour.style.transform = mainTransform;
+    }
     layerContour.style.opacity = clamp(state.glow * 0.9, 0, 1).toFixed(3);
     var contourFilter = "blur(1.1px) brightness(" + (1 + state.glow * 0.9).toFixed(2) +
       ") drop-shadow(0 0 " + (state.glow * 7).toFixed(1) + "px rgba(110,220,255,.85))";
@@ -1118,9 +1550,15 @@
     });
   }
 
-  function buildExportHtml(imgData, contourData, backData, backContourData){
+  function buildExportHtml(imgData, contourData, backData, backContourData, frontBgData, frontPersonData){
     var depth = state.depth.toFixed(2), glow = state.glow.toFixed(2);
     var fit = state.fit;
+    var layered = !!(frontBgData && frontPersonData);
+    var frontLayersHtml = layered
+      ? '<div class="layer" id="bg"><img class="layered-bg" alt="" src="' + frontBgData + '"></div>' +
+        '<div class="layer" id="person"><img alt="正面人物層" src="' + frontPersonData + '"></div>'
+      : '<div class="layer" id="bg"><img alt="" src="' + imgData + '"></div>' +
+        '<div class="layer" id="main"><img alt="全息卡圖片" src="' + imgData + '"></div>';
     var contourImg = contourData
       ? '<div class="layer" id="contour"><img alt="" src="' + contourData + '"></div>' : "";
     var backContourImg = backContourData
@@ -1155,6 +1593,8 @@
     '.layer{position:absolute;inset:0;pointer-events:none}.layer img{width:100%;height:100%;display:block}' +
     '#bg img,#bgBack img{object-fit:cover;filter:blur(7px) brightness(.72) saturate(1.25);transform:scale(1.22)}' +
     '#main img,#mainBack img{object-fit:' + fit + '}' +
+    '#bg img.layered-bg{filter:brightness(.94) saturate(1.06);transform:scale(1.07)}' +
+    '#person img{object-fit:' + fit + ';filter:drop-shadow(-7px 12px 16px rgba(0,0,0,.5))}' +
     '#contour,#contourBack{mix-blend-mode:screen}#contour img,#contourBack img{filter:blur(1.1px)}' +
     '.sparkle{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;background-image:radial-gradient(2px 2px at 18% 24%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 16%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 84% 58%,#ffe9f6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 78%,#cfe6ff 50%,transparent 51%),radial-gradient(2px 2px at 56% 40%,#fff 50%,transparent 51%)}' +
     '.foil{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:color-dodge;background:linear-gradient(115deg,transparent,rgba(94,231,255,.55) 18%,rgba(167,139,250,.55) 34%,rgba(244,114,182,.5) 50%,rgba(252,211,77,.5) 64%,rgba(94,255,196,.45) 80%,transparent);background-size:220% 220%}' +
@@ -1167,8 +1607,7 @@
     '.hint{color:#a7b0d4;font-size:13.5px;margin:0;text-align:center}' +
     '<\/style></head><body>' +
     '<div class="stage" id="stage"><div class="glowbg"></div><div class="card" id="card">' +
-    '<div class="face" id="front"><div class="layer" id="bg"><img alt="" src="' + imgData + '"></div>' +
-    '<div class="layer" id="main"><img alt="全息卡圖片" src="' + imgData + '"></div>' + contourImg +
+    '<div class="face" id="front">' + frontLayersHtml + contourImg +
     '<div class="foil" id="foilF"></div><div class="sparkle" id="sparkF"></div><div class="glare" id="glareF"></div><div class="frame"></div></div>' +
     backFaceHtml +
     '</div></div>' +
@@ -1177,7 +1616,7 @@
     '<label class="ctl"><span><b>輪廓發光</b><span class="en">CONTOUR GLOW</span> <span id="gv"></span></span><input type="range" id="glow" min="0" max="3" step="0.01" value="' + glow + '"></label>' +
     '</div><p class="hint">拖動旋轉卡片 · 點擊翻去背面 · 方向鍵調校角度</p>' +
     '<script>(function(){var card=document.getElementById("card"),stage=document.getElementById("stage"),' +
-    'bg=document.getElementById("bg"),main=document.getElementById("main"),contour=document.getElementById("contour"),' +
+    'bg=document.getElementById("bg"),main=document.getElementById("main"),person=document.getElementById("person"),contour=document.getElementById("contour"),' +
     'bgBack=document.getElementById("bgBack"),mainBack=document.getElementById("mainBack"),contourBack=document.getElementById("contourBack"),' +
     'front=document.getElementById("front"),back=document.getElementById("backFace"),' +
     'depthEl=document.getElementById("depth"),glowEl=document.getElementById("glow");' +
@@ -1195,8 +1634,11 @@
     'var faceY=((ry%360)+360)%360,facing=Math.cos(faceY*Math.PI/180),px=Math.sin(faceY*Math.PI/180)*(facing>=0?1:-1),py=clamp(rx/32,-1,1);' +
     'front.style.visibility=facing<0?"hidden":"visible";back.style.visibility=facing<0?"visible":"hidden";' +
     'var tilt=clamp(Math.abs(px)+Math.abs(py)*.6,0,1.3),d=parseFloat(depthEl.value),g=parseFloat(glowEl.value);' +
-    'bg.style.transform="translate("+(-px*16)+"px,"+(py*11)+"px)";' +
-    'var mt="translate("+(px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";main.style.transform=mt;' +
+    'var mt;' +
+    'if(person){bg.style.transform="translate("+(-px*9)+"px,"+(py*6)+"px)";' +
+    'mt="translate("+(px*(11+d*6))+"px,"+(-py*(7+d*3.5))+"px) scale("+(1.045+d*.012)+")";person.style.transform=mt}' +
+    'else{bg.style.transform="translate("+(-px*16)+"px,"+(py*11)+"px)";' +
+    'mt="translate("+(px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";main.style.transform=mt}' +
     'if(contour){contour.style.transform=mt;contour.style.opacity=clamp(g*.9,0,1);contour.firstChild.style.filter="blur(1.1px) brightness("+(1+g*.9)+") drop-shadow(0 0 "+(g*7)+"px rgba(110,220,255,.85))"}' +
     'if(mainBack){bgBack.style.transform="translate("+(px*16)+"px,"+(py*11)+"px)";var bt="translate("+(-px*d*7)+"px,"+(-py*d*5)+"px) scale("+(1.07+d*.022)+")";mainBack.style.transform=bt;if(contourBack){contourBack.style.transform=bt;contourBack.style.opacity=clamp(g*.9,0,1);contourBack.firstChild.style.filter="blur(1.1px) brightness("+(1+g*.9)+") drop-shadow(0 0 "+(g*7)+"px rgba(110,220,255,.85))"}}' +
     'var ff=document.getElementById("foilF"),fb=document.getElementById("foilB");' +
@@ -1216,7 +1658,9 @@
     return getImg.then(function(imgData){
       if (!imgData) throw new Error("no image");
       var html = buildExportHtml(imgData, state.contourDataUrl,
-                                 state.backDataUrl, state.backContourDataUrl);
+                                 state.backDataUrl, state.backContourDataUrl,
+                                 state.layered ? state.frontBgDataUrl : null,
+                                 state.layered ? state.frontPersonDataUrl : null);
       return new File([html], "holo-card.html", { type: "text/html;charset=utf-8" });
     });
   }
@@ -1241,7 +1685,9 @@
     var done = busy(exportBtn, "正在打包成品…");
     makeExportFile().then(function(file){
       downloadFile(file);
-      toast(state.backDataUrl
+      toast(state.layered
+        ? "匯出成功！正面背景／人物 3D 分層" + (state.backDataUrl ? "同背面相" : "") + "都包好，開 holo-card.html 拖動就有視差，點擊翻面，離線都得。"
+        : state.backDataUrl
         ? "匯出成功！正、背面相都包好，開 holo-card.html 點擊就可以翻面，離線都得。"
         : "匯出成功！開 holo-card.html 就玩到，離線都得。");
     }).catch(function(){
@@ -1324,11 +1770,15 @@
   function waAssets(){
     return Promise.all([
       loadImg(state.contourDataUrl),
-      loadImg(state.backContourDataUrl)
+      loadImg(state.backContourDataUrl),
+      loadImg(state.layered ? state.frontBgDataUrl : null),
+      loadImg(state.layered ? state.frontPersonDataUrl : null)
     ]).then(function(c){
       return {
         front: imgMain, back: state.backDataUrl ? imgMainBack : null,
-        contour: c[0], backContour: c[1], hasBack: !!state.backDataUrl
+        contour: c[0], backContour: c[1], hasBack: !!state.backDataUrl,
+        frontBg: c[2], frontPerson: c[3],
+        layered: !!(c[2] && c[3] && c[2].naturalWidth && c[3].naturalWidth)
       };
     });
   }
@@ -1448,6 +1898,33 @@
       ctx.fillText("H O L O   C A R D", 0, 92);
       ctx.fillStyle = "#a7b0d4"; ctx.font = "400 17px 'Noto Sans TC',sans-serif";
       ctx.fillText("互 動 全 息 卡", 0, 128);
+    } else if (!showBack && assets.layered){
+      /* 3D split front: background drifts against the tilt, the
+         person travels further with it, with a soft drop shadow */
+      var dl = state.depth;
+      drawCover(ctx, assets.frontBg, x, y, cardW, cardH, "cover",
+                -px * 8, py * 5, 1.12);
+      ctx.fillStyle = "rgba(5,8,25,.10)"; ctx.fillRect(x, y, cardW, cardH);
+      var personOx = px * (11 + dl * 6) * 0.85;
+      var personOy = -py * (7 + dl * 3.5) * 0.85;
+      var personScale = 1.045 + dl * 0.012;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.5)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetX = -6 - px * 6;
+      ctx.shadowOffsetY = 10;
+      drawCover(ctx, assets.frontPerson, x, y, cardW, cardH, state.fit,
+                personOx, personOy, personScale);
+      ctx.restore();
+      if (contour && state.glow > 0.01){
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = clamp(state.glow * 0.9, 0, 1);
+        try { ctx.filter = "blur(1.1px) brightness(" + (1 + state.glow * .9).toFixed(2) + ")"; } catch(e){}
+        drawCover(ctx, contour, x, y, cardW, cardH, "cover", personOx, personOy, personScale);
+        try { ctx.filter = "none"; } catch(e){}
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+      }
     } else if (img){
       try { ctx.filter = "blur(14px) brightness(.72) saturate(1.25)"; } catch(e){}
       drawCover(ctx, img, x, y, cardW, cardH, "cover", -px * 15, py * 10, 1.24);
